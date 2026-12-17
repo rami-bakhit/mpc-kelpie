@@ -25,7 +25,8 @@
 
 enum {
     WM_REARRANGERENDERLESS = WM_APP + 1,
-    WM_RESET_DEVICE
+    WM_RESET_DEVICE,
+    WM_RESET_DEVICE_PREVIEW
 };
 
 #define WM_MYMOUSELAST WM_XBUTTONDBLCLK
@@ -119,6 +120,7 @@ public:
 
     int         subPicVerticalShift;
     double      fontScaleOverride;
+    int         iSubGlyphCacheMB = 64;
 
     CString     D3D9RenderDevice;
     void        UpdateData(bool fSave);
