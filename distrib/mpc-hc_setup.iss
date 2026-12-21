@@ -564,6 +564,7 @@ begin
     SetIniInt('Settings', 'RememberFileColorSettings', 1, sIniFile);
     SetIniInt('Settings', 'InheritSettingsFromFolder', 1, sIniFile);
     SetIniInt('Settings', 'KeepSubtitlePosAndSize', 1, sIniFile);
+    SetIniInt('Settings', 'HideColorControlsHue', 1, sIniFile);
     if not IniKeyExists('Toolbars\PlayerToolBar', 'ButtonSequence', sIniFile) then begin
       SetIniString('Toolbars\PlayerToolBar', 'ButtonSequence', GetIniBinaryString(Layout), sIniFile);
       SetIniInt('Toolbars\PlayerToolBar', 'ButtonSequenceSize', Length(Layout), sIniFile);
@@ -576,6 +577,7 @@ begin
     RegWriteDWordValue(HKCU, sSettingsKey, 'RememberFileColorSettings', 1);
     RegWriteDWordValue(HKCU, sSettingsKey, 'InheritSettingsFromFolder', 1);
     RegWriteDWordValue(HKCU, sSettingsKey, 'KeepSubtitlePosAndSize', 1);
+    RegWriteDWordValue(HKCU, sSettingsKey, 'HideColorControlsHue', 1);
     if not RegValueExists(HKCU, sToolbarKey, 'ButtonSequence') then begin
       RegWriteBinaryValue(HKCU, sToolbarKey, 'ButtonSequence', Layout);
       RegWriteDWordValue(HKCU, sToolbarKey, 'ButtonSequenceSize', Length(Layout));

@@ -169,6 +169,7 @@ void CPPageAdvanced::InitSettings()
     addBoolItem(REMEMBER_FILE_COLOR_SETTINGS, IDS_RS_REMEMBER_FILE_COLOR_SETTINGS, false, s.bRememberFileColorSettings, L"Remember the brightness, contrast, hue and saturation settings for each file in the history.");
     addBoolItem(INHERIT_SETTINGS_FROM_FOLDER, IDS_RS_INHERIT_SETTINGS_FROM_FOLDER, false, s.bInheritSettingsFromFolder, L"Let a file without remembered settings of its own start with those of the most recently played file from the same folder. Requires the options above.");
     addBoolItem(KEEP_SUBTITLE_POS_AND_SIZE, IDS_RS_KEEP_SUBTITLE_POS_AND_SIZE, false, s.bKeepSubtitlePosAndSize, L"When other subtitles are selected, loaded or downloaded for the same file, keep the current subtitle position and size instead of resetting them.");
+    addBoolItem(HIDE_COLOR_CONTROLS_HUE, IDS_RS_HIDE_COLOR_CONTROLS_HUE, false, s.bHideColorControlsHue, L"Hide the hue slider in the Color Controls dialog. The change applies the next time the dialog is opened.");
     addIntItem(COVER_SIZE_LIMIT, IDS_RS_COVER_ART_SIZE_LIMIT, 600, s.nCoverArtSizeLimit, std::make_pair(0, INT_MAX), StrRes(IDS_PPAGEADVANCED_COVER_SIZE_LIMIT));
     addBoolItem(OPEN_REC_PANEL_WHEN_OPENING_DEVICE, IDS_RS_OPEN_REC_PANEL_WHEN_OPENING_DEVICE, true, s.bOpenRecPanelWhenOpeningDevice, StrRes(IDS_PPAGEADVANCED_OPEN_REC_PANEL_WHEN_OPENING_DEVICE));
     addBoolItem(CONFIRM_FILE_DELETE, IDS_RS_CONFIRM_FILE_DELETE, true, s.bConfirmFileDelete, StrRes(IDS_PPAGEADVANCED_CONFIRM_FILE_DELETE));

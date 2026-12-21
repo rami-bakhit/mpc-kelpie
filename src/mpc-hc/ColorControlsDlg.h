@@ -40,6 +40,10 @@ public:
     void UpdateSliders();
 
 protected:
+    // The distance between the hue and saturation rows in IDD_COLORCONTROLS_DLG
+    static constexpr int HUE_ROW_HEIGHT = 19;
+
+    const bool m_bHideHue;
     CMPCThemeSliderCtrl m_SliBrightness;
     CMPCThemeSliderCtrl m_SliContrast;
     CMPCThemeSliderCtrl m_SliHue;
