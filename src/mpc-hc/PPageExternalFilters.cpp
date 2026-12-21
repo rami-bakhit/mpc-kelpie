@@ -401,7 +401,7 @@ void CPPageExternalFilters::OnAddRegistered()
                     AfxMessageBox(L"You can not add video renderers as external filter. You should select your preferred video renderer on the Playback Output settings page.", MB_OK);
                     continue;
                 } else if (IsRedundantLAVFilters(f->clsid)) {
-                    if (AfxMessageBox(L"MPC-HC already contains an internal copy of LAV Filters that has been optimized for use with the player. Using an external copy is unnecessary and may even cause problems.\n\nAre you sure you want to add this filter?", MB_YESNO | MB_DEFBUTTON2) == IDNO) {
+                    if (AfxMessageBox(L"MPC-Kelpie already contains an internal copy of LAV Filters that has been optimized for use with the player. Using an external copy is unnecessary and may even cause problems.\n\nAre you sure you want to add this filter?", MB_YESNO | MB_DEFBUTTON2) == IDNO) {
                         continue;
                     }
                 }
