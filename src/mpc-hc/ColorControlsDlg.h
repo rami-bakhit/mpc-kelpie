@@ -36,6 +36,7 @@ public:
     UINT GetDialogTemplateID() const override { return IDD; }
     void SetupAnchors() override;
     TrackSizeConstraints GetTrackSizeConstraints() const override;
+
     void UpdateSliders();
 
 protected:
