@@ -303,7 +303,7 @@ msgstr "Zapisuj ustawienia w pliku .ini"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK10"
 msgid "Disable \"Open Disc\" menu"
-msgstr "Wyłącz menu „Otwórz płytę\""
+msgstr "Wyłącz menu „Otwórz płytę”"
 
 msgctxt "IDD_PPAGEPLAYER_IDC_CHECK9"
 msgid "Process priority above normal"
@@ -347,7 +347,7 @@ msgstr "Zapamiętaj ostatnie skalowanie i &kadrowanie"
 
 msgctxt "IDD_PPAGEDVD_IDC_STATIC"
 msgid "\"Open DVD/BD\" behavior"
-msgstr "Zachowanie „Otwórz DVD/BD\""
+msgstr "Zachowanie „Otwórz DVD/BD”"
 
 msgctxt "IDD_PPAGEDVD_IDC_RADIO1"
 msgid "Prompt for location"
@@ -1574,7 +1574,7 @@ msgstr ""
 
 msgctxt "IDD_PPAGESUBMISC_IDC_STATIC1"
 msgid "Ignore files containing any of the following word(s):"
-msgstr "Ignoruj ​​pliki zawierające następujące słowo(a):"
+msgstr "Ignoruj pliki zawierające którekolwiek z poniższych słów:"
 
 msgctxt "IDD_PPAGESUBMISC_IDC_STATIC2"
 msgid "Languages in order of preference:"
