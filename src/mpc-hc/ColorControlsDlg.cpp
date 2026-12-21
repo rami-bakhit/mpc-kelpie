@@ -29,6 +29,7 @@
 
 CColorControlsDlg::CColorControlsDlg()
     : CModelessDialog(IDD, AfxGetMainWnd())
+    , m_bHideHue(AfxGetAppSettings().bHideColorControlsHue)
 {
     Create(IDD, AfxGetMainWnd());
 }
@@ -38,6 +39,24 @@ BOOL CColorControlsDlg::OnInitDialog()
     EnableSaveRestoreKey(IDS_R_DLG_COLOR_CONTROLS);
 
     __super::OnInitDialog();
+
+    if (m_bHideHue) {
+        GetDlgItem(IDC_STATIC7)->ShowWindow(SW_HIDE);
+        GetDlgItem(IDC_STATIC3)->ShowWindow(SW_HIDE);
+        GetDlgItem(IDC_SLI_HUE)->ShowWindow(SW_HIDE);
+    }
+
+    // The saved height can belong to the layout with or without the hue slider.
+    // Controls below the middle of the template are moved up by the height difference.
+    CSize templateSize;
+    if (GetDialogBaseUnits(templateSize)) {
+        CSize dluSize = GetTargetDluSize();
+        int height = templateSize.cy - (m_bHideHue ? HUE_ROW_HEIGHT : 0);
+        if (dluSize.cy != height) {
+            dluSize.cy = height;
+            ApplyDialogSizeAndDpi(m_currentDpi, dluSize);
+        }
+    }
 
     SetupAnchors();
 
@@ -94,6 +113,28 @@ TrackSizeConstraints CColorControlsDlg::GetTrackSizeConstraints() const
     TrackSizeConstraints constraints;
     constraints.max.enabled = true;
     constraints.max.xMultiplier = 2.0;
+
+    if (m_bHideHue) {
+        // The fixed height is the template height less the hue row
+        const DLGTEMPLATE* pTemplate = LoadDialogTemplate();
+        TCHAR szFace[LF_FACESIZE];
+        WORD wFontSize;
+        int avgWidth, avgHeight;
+        if (pTemplate && _DialogSizeHelper::GetFont(pTemplate, szFace, &wFontSize) &&
+            DpiHelper::GetDialogFontMetricsForDPI(m_currentDpi, szFace, wFontSize, avgWidth, avgHeight)) {
+            CSize templateSize;
+            _DialogSizeHelper::GetSizeInDialogUnits(pTemplate, &templateSize);
+            CRect full(0, 0, 0, MulDiv(templateSize.cy, avgHeight, 8));
+            CRect reduced(0, 0, 0, MulDiv(templateSize.cy - HUE_ROW_HEIGHT, avgHeight, 8));
+            DpiHelper::AdjustWindowRectExForDpi(&full, GetStyle(), FALSE, GetExStyle(), m_currentDpi);
+            DpiHelper::AdjustWindowRectExForDpi(&reduced, GetStyle(), FALSE, GetExStyle(), m_currentDpi);
+            // Half a pixel more, so the truncation to whole pixels gives the reduced height
+            double yMultiplier = (reduced.Height() + 0.5) / full.Height();
+            constraints.min.yMultiplier = yMultiplier;
+            constraints.max.yMultiplier = yMultiplier;
+        }
+    }
+
     return constraints;
 }
 

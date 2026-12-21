@@ -932,6 +932,7 @@ public:
     bool            bRememberFileColorSettings;
     bool            bInheritSettingsFromFolder;
     bool            bKeepSubtitlePosAndSize;
+    bool            bHideColorControlsHue;
     CString         strOSDFont;
     int             nOSDSize;
     bool            bHideWindowedMousePointer;

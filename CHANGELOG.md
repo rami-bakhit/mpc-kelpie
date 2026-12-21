@@ -9,6 +9,11 @@ the date the change was first made.
 
 ## [Unreleased]
 
+### Added
+
+- `HideColorControlsHue` option to hide the hue slider in the Color Controls
+  dialog (2026-12-21).
+
 ### Fixed
 
 - The Polish translation uses correct quotation marks and spacing around

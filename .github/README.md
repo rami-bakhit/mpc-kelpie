@@ -42,6 +42,7 @@ The following options are available in Options > Advanced:
 | `RememberFileColorSettings` | Remember brightness, contrast, hue and saturation for each file. |
 | `InheritSettingsFromFolder` | A file without saved settings starts with the settings of the most recently played file from the same folder. Requires `RememberFileViewSettings` or `RememberFileColorSettings`. |
 | `KeepSubtitlePosAndSize` | Keep the current subtitle position and size when other subtitles are selected, loaded or downloaded for the same file. |
+| `HideColorControlsHue` | Hide the hue slider in the Color Controls dialog. |
 
 Per-file settings are stored as part of the recent files history.
 
