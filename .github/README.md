@@ -31,6 +31,8 @@ except for the default theme.
   It is the default style and starts in dark mode. The Windows 10 and Windows 11
   styles remain available in Options > Advanced (`ModernThemeStyle`), and the
   light and Windows default modes in Options > Player > User Interface.
+  On Windows 11, the minimize, maximize and close buttons use the theme colours
+  if the Windows App Runtime 2 is installed.
 
 The following options are available in Options > Advanced:
 

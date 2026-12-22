@@ -484,6 +484,9 @@
     <ClCompile Include="CMPCThemeKelpie.cpp">
       <Filter>MPCTheme</Filter>
     </ClCompile>
+    <ClCompile Include="KelpieCaptionButtons.cpp">
+      <Filter>MPCTheme</Filter>
+    </ClCompile>
     <ClCompile Include="CMPCThemeButton.cpp">
       <Filter>MPCTheme</Filter>
     </ClCompile>
@@ -1091,6 +1094,9 @@
     </ClInclude>
     <ClInclude Include="YoutubeDL.h" />
     <ClInclude Include="CMPCTheme.h">
+      <Filter>MPCTheme</Filter>
+    </ClInclude>
+    <ClInclude Include="KelpieCaptionButtons.h">
       <Filter>MPCTheme</Filter>
     </ClInclude>
     <ClInclude Include="CMPCThemeButton.h">

@@ -16,6 +16,9 @@ the date the change was first made.
 - The MPC-Kelpie theme uses only shades of turquoise for texts, buttons,
   borders, scroll bars and toolbar icons, in the dark and the light mode.
   Toolbars from the `Toolbars` folder follow it (2026-12-22).
+- The minimize, maximize and close buttons use the colours of the MPC-Kelpie
+  theme on Windows 11 when the Windows App Runtime 2 is installed. Otherwise
+  they keep the system colours (2026-12-22).
 
 ### Fixed
 

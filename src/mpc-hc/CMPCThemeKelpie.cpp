@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "CMPCTheme.h"
 #include "DpiHelper.h"
+#include "KelpieCaptionButtons.h"
 #include "mplayerc.h"
 #include <VersionHelpersInternal.h>
 #include <dwmapi.h>
@@ -406,6 +407,13 @@ void CMPCTheme::ApplyKelpieFrameColors(HWND hWnd) {
     constexpr DWORD dwmBorderColor = 34, dwmCaptionColor = 35, dwmTextColor = 36;
     constexpr COLORREF dwmColorDefault = 0xFFFFFFFF;
     const bool kelpie = AppIsThemeLoaded() && EffectiveThemeStyle() == ModernThemeStyle::KELPIE;
+    //first, as the Windows App SDK also sets the colours of the title bar
+    const KelpieCaptionColors buttons = {
+        W10DarkThemeTitlebarBGColor, W10DarkThemeTitlebarFGColor, W10DarkThemeTitlebarInactiveFGColor,
+        W10DarkThemeTitlebarControlHoverBGColor, W10DarkThemeTitlebarControlPushedBGColor
+    };
+    SetKelpieCaptionButtonColors(hWnd, kelpie ? &buttons : nullptr);
+
     const COLORREF caption = kelpie ? W10DarkThemeTitlebarBGColor : dwmColorDefault; //the menu bar has the same colour
     const COLORREF text = kelpie ? W10DarkThemeTitlebarFGColor : dwmColorDefault;
     const COLORREF border = kelpie ? W10DarkThemeWindowBorderColor : dwmColorDefault;
