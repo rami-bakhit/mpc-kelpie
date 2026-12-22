@@ -7,12 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Release tags are named `kelpie-<upstream version>-<n>`. Each entry includes
 the date the change was first made.
 
-## [Unreleased]
+## [kelpie-2.8.7-1] - 2026-12-22
+
+Based on [clsid2/mpc-hc](https://github.com/clsid2/mpc-hc) `develop` at
+`ec00c22d2` (2026-12-21).
 
 ### Added
 
 - `HideColorControlsHue` option to hide the hue slider in the Color Controls
-  dialog (2026-12-21).
+  dialog. The installer turns it on together with the other MPC-Kelpie
+  options (2026-12-21).
+
+### Changed
+
+- The bundled MPC Video Renderer is updated to our build of 0.11.2.2671,
+  based on clsid2/MPCVideoRenderer at `c79dc5f` with two later commits from
+  Aleksoid1978/VideoRenderer, with both Dolby Vision colour control patches
+  retained (2026-12-21).
 
 ### Fixed
 
@@ -143,7 +154,7 @@ New options are located in Options > Advanced and are disabled by default.
   [rami-bakhit/MPCVideoRenderer](https://github.com/rami-bakhit/MPCVideoRenderer),
   which also applies hue and saturation to Dolby Vision video (2026-09-26).
 
-[Unreleased]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.4-2...HEAD
+[kelpie-2.8.7-1]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.4-2...kelpie-2.8.7-1
 [kelpie-2.8.4-2]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.4-1...kelpie-2.8.4-2
 [kelpie-2.8.4-1]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.2-2...kelpie-2.8.4-1
 [kelpie-2.8.2-2]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.2-1...kelpie-2.8.2-2

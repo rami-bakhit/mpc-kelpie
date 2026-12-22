@@ -67,8 +67,8 @@ from the Releases page. Each release contains:
 
 - an installer, `MPC-Kelpie.<version>.x64.exe`
 - a portable zip, `MPC-Kelpie.<version>.x64.zip`
-- the complete source code of MPC-Kelpie, including all submodules, and of
-  the included MPC Video Renderer
+- the complete source code of MPC-Kelpie, including all submodules used by
+  the build, and of the included MPC Video Renderer
 - `SHA256SUMS.txt` with the SHA-256 checksums of these files
 
 Builds are 64-bit (x64) only. The files are not digitally signed, so Windows
@@ -80,10 +80,10 @@ The release packages include MPC Video Renderer built from
 with patches that allow hue and saturation in Color Controls to apply to
 Dolby Vision video in both DirectX 9 and DirectX 11 modes.
 
-MPC-Kelpie 2.8.4-2 includes our build of MPC Video Renderer 0.11.0.2625,
-from commit `7af92e3`, based on clsid2/MPCVideoRenderer at `d6674bb`.
-This is a development version of the renderer, newer than
-MPC Video Renderer 0.10.10.2618 bundled with MPC-HC 2.8.4.
+MPC-Kelpie 2.8.7-1 includes our build of MPC Video Renderer 0.11.2.2671,
+from commit `ea9e2b7`, based on clsid2/MPCVideoRenderer at `c79dc5f` with
+two later commits from Aleksoid1978/VideoRenderer. MPC-HC 2.8.7 bundles the
+same version of the renderer without the Dolby Vision patches.
 
 ## Running alongside MPC-HC
 
