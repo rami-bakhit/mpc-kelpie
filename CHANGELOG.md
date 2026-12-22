@@ -9,6 +9,11 @@ the date the change was first made.
 
 ## [Unreleased]
 
+### Changed
+
+- Checked toolbar buttons, such as Shuffle, Repeat and Mute, are shown by a
+  turquoise icon instead of a square behind it (2026-12-22).
+
 ### Fixed
 
 - The Color Controls button has its own icon with the toolbars from the
