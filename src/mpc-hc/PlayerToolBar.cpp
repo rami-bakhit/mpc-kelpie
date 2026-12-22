@@ -214,6 +214,53 @@ static void AddMissingButtons(CImage& image, UINT resourceID, float svgscale)
     image.Attach(merged.Detach());
 }
 
+// Checked buttons are shown by a turquoise icon. Pixels are coloured by their brightness, which keeps the outline
+// of icons that have one; the turquoise parts of the MPC-Kelpie icons get a second shade
+static void ColorCheckedIcons(CImage& image, int left, bool dark, bool kelpieIcons)
+{
+    const COLORREF color = dark ? RGB(118, 191, 191) : RGB(54, 114, 114);
+    const COLORREF secondColor = dark ? RGB(201, 236, 236) : RGB(26, 55, 55);
+    const int outline = dark ? 0 : 255;
+    const COLORREF from = kelpieIcons ? color : RGB(outline, outline, outline);
+    const COLORREF to = kelpieIcons ? secondColor : color;
+    const int size = image.GetHeight();
+
+    auto distance = [outline](const RGBQUAD& p) { return abs((p.rgbRed + p.rgbGreen + p.rgbBlue) / 3 - outline); };
+
+    GdiFlush();
+    for (int iconLeft = left; iconLeft + size <= image.GetWidth(); iconLeft += size) {
+        int range = 1;
+        for (int y = 0; y < size; y++) {
+            const RGBQUAD* p = static_cast<const RGBQUAD*>(image.GetPixelAddress(iconLeft, y));
+            for (int x = 0; x < size; x++) {
+                if (p[x].rgbReserved > 60) {
+                    range = std::max(range, distance(p[x]));
+                }
+            }
+        }
+        for (int y = 0; y < size; y++) {
+            RGBQUAD* p = static_cast<RGBQUAD*>(image.GetPixelAddress(iconLeft, y));
+            for (int x = 0; x < size; x++) {
+                if (!p[x].rgbReserved) {
+                    continue;
+                }
+                int level; // 0 = from, 255 = to
+                if (kelpieIcons) {
+                    // red goes from 220 (beige) to 118 (turquoise) in the dark icons and from 31 (navy) to 54 in the light ones
+                    level = dark ? (220 - p[x].rgbRed) * 255 / (220 - 118) : (p[x].rgbRed - 31) * 255 / (54 - 31);
+                } else {
+                    level = distance(p[x]) * 255 / range;
+                }
+                level = std::max(0, std::min(level, 255));
+                auto mix = [level](int a, int b) { return static_cast<BYTE>((a * (255 - level) + b * level) / 255); };
+                p[x].rgbRed = mix(GetRValue(from), GetRValue(to));
+                p[x].rgbGreen = mix(GetGValue(from), GetGValue(to));
+                p[x].rgbBlue = mix(GetBValue(from), GetBValue(to));
+            }
+        }
+    }
+}
+
 void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, std::unique_ptr<CImageList> &imageList) {
     auto& s = AfxGetAppSettings();
 
@@ -296,7 +343,7 @@ void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, 
 
                 m_pDisabledButtonsImages.reset(DEBUG_NEW CImageList());
                 m_pDisabledButtonsImages->Create(height, height, ILC_COLOR32 | ILC_MASK, 1, 64);
-                dynamicToolbar.Create(width*2, height, bpp, CImage::createAlphaChannel);
+                dynamicToolbar.Create(width * 3, height, bpp, CImage::createAlphaChannel);
                 dynamicToolbarDisabled.Create(width, height, bpp, CImage::createAlphaChannel);
             } else {
                 dynamicToolbar.Create(width * 2, height, bpp, CImage::createAlphaChannel);
@@ -337,6 +384,11 @@ void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, 
             targetDC.SelectObject(CBitmap::FromHandle(dynamicToolbar));
             targetDC.BitBlt(image.GetWidth(), 0, image.GetWidth(), height, &sourceDC, 0, imageDisabledOffset, SRCCOPY);
 
+            if (!createCustomizeButtons) {
+                //the third part of the toolbar's own list has the icons of checked buttons, see DrawCheckedIcon
+                targetDC.BitBlt(image.GetWidth() * 2, 0, image.GetWidth(), height, &sourceDC, 0, imageOffset, SRCCOPY);
+            }
+
             sourceDC.SelectObject(pOldSourceBmp);
             targetDC.SelectObject(pOldTargetBmp);
 
@@ -344,6 +396,10 @@ void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, 
             targetDC.DeleteDC();
 
             ReleaseDC(pDC);
+
+            if (!createCustomizeButtons) {
+                ColorCheckedIcons(dynamicToolbar, width * 2, imageOffset > 0, !buttonsImageLoaded && resourceID != defaultResourceID);
+            }
 
             imageList->Add(CBitmap::FromHandle(dynamicToolbar), nullptr);
             dynamicToolbar.Destroy();
@@ -845,6 +901,23 @@ void drawButtonBG(NMCUSTOMDRAW nmcd, COLORREF c)
     dc.Detach();
 }
 
+// Draws the coloured icon of a checked button where the toolbar would draw the normal one
+static bool DrawCheckedIcon(const NMCUSTOMDRAW& nmcd, CToolBarCtrl& tb, CImageList* images, int iconSize)
+{
+    TBBUTTONINFOW bi = { sizeof(bi) };
+    bi.dwMask = TBIF_IMAGE;
+    if (!images || tb.GetButtonInfo(static_cast<int>(nmcd.dwItemSpec), &bi) < 0) {
+        return false;
+    }
+    const int buttons = images->GetImageCount() / 3;
+    if (bi.iImage < 0 || bi.iImage >= buttons) {
+        return false;
+    }
+    const CRect r(nmcd.rc);
+    const CPoint pos(r.left + (r.Width() - iconSize) / 2, r.top + (r.Height() - iconSize) / 2);
+    return !!images->Draw(CDC::FromHandle(nmcd.hdc), buttons * 2 + bi.iImage, pos, ILD_TRANSPARENT);
+}
+
 void CPlayerToolBar::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
 {
     LPNMTBCUSTOMDRAW pTBCD = reinterpret_cast<LPNMTBCUSTOMDRAW>(pNMHDR);
@@ -876,12 +949,14 @@ void CPlayerToolBar::OnCustomDraw(NMHDR* pNMHDR, LRESULT* pResult)
                 if (AppIsThemeLoaded()) {
                     lr |= TBCDRF_NOBACKGROUND;
                     
-                    if (pTBCD->nmcd.uItemState & CDIS_CHECKED) {
-                        drawButtonBG(pTBCD->nmcd, CMPCTheme::PlayerButtonCheckedColor);
-                    } else if (pTBCD->nmcd.uItemState & CDIS_SELECTED) { //pressed
+                    if (pTBCD->nmcd.uItemState & CDIS_SELECTED) { //pressed
                         drawButtonBG(pTBCD->nmcd, CMPCTheme::PlayerButtonClickedColor);
                     } else if (pTBCD->nmcd.uItemState & CDIS_HOT) {
                         drawButtonBG(pTBCD->nmcd, CMPCTheme::PlayerButtonHotColor);
+                    }
+                    if ((pTBCD->nmcd.uItemState & CDIS_CHECKED) && !(pTBCD->nmcd.uItemState & CDIS_DISABLED)
+                            && DrawCheckedIcon(pTBCD->nmcd, GetToolBarCtrl(), m_pButtonsImages.get(), m_nButtonHeight)) {
+                        lr |= CDRF_SKIPDEFAULT;
                     }
                 }
             }
