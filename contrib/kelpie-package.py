@@ -153,6 +153,20 @@ def remove_tree(path):
         shutil.rmtree(path, onerror=make_writable)
 
 
+def skipped_submodules(clone, env):
+    """Return the paths of the submodules that git does not clone ("update = none")."""
+    gitmodules = os.path.join(clone, ".gitmodules")
+    if not os.path.isfile(gitmodules):
+        return []
+    settings = {}
+    for item in git_output("config", "-z", "--file", gitmodules, "--list", env=env).split("\0"):
+        key, _, value = item.partition("\n")
+        settings[key] = value
+    return [value for key, value in settings.items()
+            if key.startswith("submodule.") and key.endswith(".path")
+            and settings.get(key[:-len("path")] + "update") == "none"]
+
+
 def source_archive(url, ref, top_dir, zip_path, work_dir):
     """Clone a tag or branch with its submodules and archive the tracked files.
 
@@ -161,6 +175,9 @@ def source_archive(url, ref, top_dir, zip_path, work_dir):
     repositories, hooks) are fixed for the clone, the file list, file modes
     and order come from git, and every entry has the commit time. The same
     commits give the same archive on Windows and Linux.
+
+    Submodules with "update = none" in .gitmodules, such as the upstream test
+    framework in tests, are not needed for the build and are left out.
 
     The clone goes to a short directory: some submodule files have paths of
     almost 190 characters and Windows limits a path to 260 (MAX_PATH).
@@ -181,7 +198,9 @@ def source_archive(url, ref, top_dir, zip_path, work_dir):
     git(*settings, "clone", "--quiet", "--depth", "1", "--branch", ref,
         "--recurse-submodules", "--shallow-submodules", url, clone, env=env)
     status = git_output("-C", clone, "submodule", "status", "--recursive", env=env)
-    bad = [line for line in status.splitlines() if line[:1] in ("-", "+", "U")]
+    skipped = skipped_submodules(clone, env)
+    bad = [line for line in status.splitlines() if line[:1] in ("-", "+", "U")
+           and not (line[:1] == "-" and line.split(" ", 1)[1] in skipped)]
     if bad:
         raise PackageError("Submodules not at the recorded commits:\n" + "\n".join(bad))
     commit = git_output("-C", clone, "rev-parse", "HEAD", env=env).strip()
@@ -196,6 +215,8 @@ def source_archive(url, ref, top_dir, zip_path, work_dir):
                 continue
             info, name = item.split("\t", 1)
             mode = int(info.split(" ", 1)[0], 8)
+            if mode == 0o160000 and name in skipped:
+                continue
             if mode not in (0o100644, 0o100755, 0o120000):
                 raise PackageError("Unexpected git mode %o: %s" % (mode, name))
             path = os.path.join(clone, *name.split("/"))
