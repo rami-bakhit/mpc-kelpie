@@ -154,6 +154,12 @@ void CMouse::StopMouseHider()
 void CMouse::MouseHiderCallback()
 {
     ASSERT(!m_pMainFrame->IsInteractiveVideo());
+    GUITHREADINFO gti = { sizeof(gti) };
+    if (GetGUIThreadInfo(GetCurrentThreadId(), &gti) && (gti.flags & (GUI_INMENUMODE | GUI_POPUPMENUMODE))) {
+        // a menu is open, count again from when it closes
+        m_dwMouseHiderStartTick = GetTickCount64();
+        return;
+    }
     if (GetTickCount64() > m_dwMouseHiderStartTick + CURSOR_HIDE_TIMEOUT) {
         StopMouseHider();
         ASSERT(m_cursor != Cursor::NONE);
