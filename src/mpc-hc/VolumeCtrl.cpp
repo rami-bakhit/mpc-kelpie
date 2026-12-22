@@ -528,7 +528,8 @@ void CVolumeCtrl::OnPaint() {
         fb.DeleteObject();
 
         if (showPercentage) {
-            dcMem.SetTextColor(CMPCTheme::TextFGColor);
+            //in the Kelpie style the text colour is too close to the filled part, the position mark of the seekbar is not
+            dcMem.SetTextColor(CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE ? CMPCTheme::SeekbarCurrentPositionColor : CMPCTheme::TextFGColor);
             CFont f;
             LOGFONT lf = { 0 };
             lf.lfHeight = r.Height();

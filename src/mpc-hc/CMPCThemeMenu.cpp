@@ -556,6 +556,9 @@ void CMPCThemeMenu::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
             if (!menuObject->isMenubar) {
 
                 if (right.GetLength() > 0) {
+                    if (CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
+                        pDC->SetTextColor(ArrowColor); //shortcuts in the second text colour, like the submenu arrows
+                    }
                     pDC->DrawTextW(right, rectText, DT_VCENTER | DT_RIGHT | DT_SINGLELINE | accelStyle);
                 }
 

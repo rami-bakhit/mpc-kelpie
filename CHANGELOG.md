@@ -13,6 +13,9 @@ the date the change was first made.
 
 - Checked toolbar buttons, such as Shuffle, Repeat and Mute, are shown by a
   turquoise icon instead of a square behind it (2026-12-22).
+- The MPC-Kelpie theme uses only shades of turquoise for texts, buttons,
+  borders, scroll bars and toolbar icons, in the dark and the light mode.
+  Toolbars from the `Toolbars` folder follow it (2026-12-22).
 
 ### Fixed
 

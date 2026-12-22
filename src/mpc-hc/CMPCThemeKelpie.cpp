@@ -5,8 +5,9 @@
 #include <dwmapi.h>
 
 //MPC-Kelpie: the MPC-Kelpie theme style. It is drawn by the Windows 11 style code (isWindows11Style) with its own
-//palette: sea tinted surfaces with warm white text in dark mode, misty surfaces with sea navy text in light mode,
-//a fixed turquoise accent instead of the Windows accent, and a seekbar in the same colours.
+//palette: shades of turquoise only, without white, grey or beige. Light turquoise text on sea tinted surfaces in dark
+//mode, dark turquoise text on pale turquoise surfaces in light mode, and a fixed turquoise accent instead of the
+//Windows accent.
 //InitializeKelpieColors follows CMPCTheme::InitializeWindows11Colors role by role, from the same Fluent tokens flattened
 //over the Kelpie surfaces; when upstream changes the Windows 11 palette, the same change belongs here.
 
@@ -21,35 +22,35 @@ static COLORREF Opaque(DWORD token) {
     return RGB((token >> 16) & 0xFF, (token >> 8) & 0xFF, token & 0xFF);
 }
 
-//FluentDark with the Kelpie surfaces; text and focus strokes in the Kelpie warm white
+//FluentDark with the Kelpie surfaces; text in light turquoise, and turquoise instead of the white of the fills and strokes
 namespace KelpieDark {
-    constexpr DWORD TextFillColorPrimary = 0xFFEFE9DE;
-    constexpr DWORD TextFillColorSecondary = 0xC5EFE9DE;
-    constexpr DWORD TextFillColorTertiary = 0x87EFE9DE;
-    constexpr DWORD TextFillColorDisabled = 0x5DEFE9DE;
-    constexpr DWORD ControlFillColorDefault = 0x0FFFFFFF;
-    constexpr DWORD ControlFillColorSecondary = 0x15FFFFFF;
-    constexpr DWORD ControlFillColorTertiary = 0x08FFFFFF;
-    constexpr DWORD ControlFillColorDisabled = 0x0BFFFFFF;
-    constexpr DWORD ControlStrongFillColorDefault = 0x8BFFFFFF;
-    constexpr DWORD ControlStrongFillColorDisabled = 0x3FFFFFFF;
+    constexpr DWORD TextFillColorPrimary = 0xFFA5D5D5;
+    constexpr DWORD TextFillColorSecondary = 0xFF76BFBF;
+    constexpr DWORD TextFillColorTertiary = 0x87A5D5D5;
+    constexpr DWORD TextFillColorDisabled = 0x5DA5D5D5;
+    constexpr DWORD ControlFillColorDefault = 0x1676BFBF;
+    constexpr DWORD ControlFillColorSecondary = 0x2176BFBF;
+    constexpr DWORD ControlFillColorTertiary = 0x0D76BFBF;
+    constexpr DWORD ControlFillColorDisabled = 0x1076BFBF;
+    constexpr DWORD ControlStrongFillColorDefault = 0xD576BFBF;
+    constexpr DWORD ControlStrongFillColorDisabled = 0x6176BFBF;
     constexpr DWORD ControlSolidFillColorDefault = 0xFF304648;
-    constexpr DWORD SubtleFillColorSecondary = 0x0FFFFFFF;
-    constexpr DWORD SubtleFillColorTertiary = 0x0AFFFFFF;
+    constexpr DWORD SubtleFillColorSecondary = 0x1776BFBF;
+    constexpr DWORD SubtleFillColorTertiary = 0x1076BFBF;
     constexpr DWORD ControlAltFillColorSecondary = 0x19000000;
-    constexpr DWORD ControlAltFillColorTertiary = 0x0BFFFFFF;
-    constexpr DWORD ControlStrokeColorDefault = 0x12FFFFFF;
-    constexpr DWORD ControlStrokeColorSecondary = 0x18FFFFFF;
+    constexpr DWORD ControlAltFillColorTertiary = 0x1176BFBF;
+    constexpr DWORD ControlStrokeColorDefault = 0x1D76BFBF;
+    constexpr DWORD ControlStrokeColorSecondary = 0x2476BFBF;
     constexpr DWORD ControlStrokeColorOnAccentSecondary = 0x23000000;
     constexpr DWORD CardStrokeColorDefault = 0x19000000;
-    constexpr DWORD ControlStrongStrokeColorDefault = 0x8BFFFFFF;
-    constexpr DWORD ControlStrongStrokeColorDisabled = 0x28FFFFFF;
-    constexpr DWORD AccentFillColorDisabled = 0x28FFFFFF;
-    constexpr DWORD TextOnAccentFillColorDisabled = 0x87FFFFFF;
-    constexpr DWORD SurfaceStrokeColorDefault = 0x66757575;
+    constexpr DWORD ControlStrongStrokeColorDefault = 0xD576BFBF;
+    constexpr DWORD ControlStrongStrokeColorDisabled = 0x3D76BFBF;
+    constexpr DWORD AccentFillColorDisabled = 0x3D76BFBF;
+    constexpr DWORD TextOnAccentFillColorDisabled = 0xCE76BFBF;
+    constexpr DWORD SurfaceStrokeColorDefault = 0x3D76BFBF;
     constexpr DWORD SurfaceStrokeColorFlyout = 0x33000000;
-    constexpr DWORD DividerStrokeColorDefault = 0x15FFFFFF;
-    constexpr DWORD FocusStrokeColorOuter = 0xFFEFE9DE;
+    constexpr DWORD DividerStrokeColorDefault = 0x2176BFBF;
+    constexpr DWORD FocusStrokeColorOuter = 0xFFA5D5D5;
     constexpr DWORD LayerFillColorDefault = 0xFF162629;
     constexpr DWORD SolidBackgroundFillColorBase = 0xFF0F1C1E;
     constexpr DWORD SolidBackgroundFillColorSecondary = 0xFF0C1719;
@@ -58,41 +59,41 @@ namespace KelpieDark {
     constexpr DWORD SystemFillColorCriticalBackground = 0xFF442726;
 }
 
-//FluentLight with the Kelpie surfaces; text in sea navy, the other text tokens in a sea tinted black ink
+//FluentLight with the Kelpie surfaces; text in dark turquoise, and turquoise instead of the black and white of the fills and strokes
 namespace KelpieLight {
-    constexpr DWORD TextFillColorPrimary = 0xFF13272A;
-    constexpr DWORD TextFillColorSecondary = 0x9E000F12;
-    constexpr DWORD TextFillColorTertiary = 0x72000F12;
-    constexpr DWORD TextFillColorDisabled = 0x5C000F12;
-    constexpr DWORD TextOnAccentFillColorPrimary = 0xFFFFFFFF;
-    constexpr DWORD ControlFillColorDefault = 0xB3FFFFFF;
-    constexpr DWORD ControlFillColorSecondary = 0x80F9F9F9;
-    constexpr DWORD ControlFillColorTertiary = 0x4DF9F9F9;
-    constexpr DWORD ControlStrongFillColorDefault = 0x72000000;
-    constexpr DWORD ControlStrongFillColorDisabled = 0x51000000;
-    constexpr DWORD SubtleFillColorSecondary = 0x09000000;
-    constexpr DWORD SubtleFillColorTertiary = 0x06000000;
-    constexpr DWORD ControlAltFillColorSecondary = 0x06000000;
-    constexpr DWORD ControlAltFillColorTertiary = 0x0F000000;
-    constexpr DWORD ControlAltFillColorQuarternary = 0x18000000;
-    constexpr DWORD ControlStrokeColorDefault = 0x0F000000;
-    constexpr DWORD ControlStrokeColorSecondary = 0x29000000;
-    constexpr DWORD ControlSolidFillColorDefault = 0xFFFFFFFF;
+    constexpr DWORD TextFillColorPrimary = 0xFF1A3737;
+    constexpr DWORD TextFillColorSecondary = 0xFF275353;
+    constexpr DWORD TextFillColorTertiary = 0x8D1A3737;
+    constexpr DWORD TextFillColorDisabled = 0x711A3737;
+    constexpr DWORD TextOnAccentFillColorPrimary = 0xFFEBF5F5;
+    constexpr DWORD ControlFillColorDefault = 0xFFE6F3F3;
+    constexpr DWORD ControlFillColorSecondary = 0xFFDFEFEF;
+    constexpr DWORD ControlFillColorTertiary = 0xFFDAEBEB;
+    constexpr DWORD ControlStrongFillColorDefault = 0xD5367272;
+    constexpr DWORD ControlStrongFillColorDisabled = 0x97367272;
+    constexpr DWORD SubtleFillColorSecondary = 0x11367272;
+    constexpr DWORD SubtleFillColorTertiary = 0x0C367272;
+    constexpr DWORD ControlAltFillColorSecondary = 0x0D367272;
+    constexpr DWORD ControlAltFillColorTertiary = 0x1C367272;
+    constexpr DWORD ControlAltFillColorQuarternary = 0x2B367272;
+    constexpr DWORD ControlStrokeColorDefault = 0x1C367272;
+    constexpr DWORD ControlStrokeColorSecondary = 0x4C367272;
+    constexpr DWORD ControlSolidFillColorDefault = 0xFFEBF5F5;
     constexpr DWORD ControlStrokeColorOnAccentSecondary = 0x66000000;
-    constexpr DWORD CardStrokeColorDefault = 0x0F000000;
-    constexpr DWORD ControlStrongStrokeColorDefault = 0x72000000;
-    constexpr DWORD ControlStrongStrokeColorDisabled = 0x37000000;
-    constexpr DWORD AccentFillColorDisabled = 0x37000000;
-    constexpr DWORD TextOnAccentFillColorDisabled = 0xFFFFFFFF;
-    constexpr DWORD SurfaceStrokeColorDefault = 0x66757575;
-    constexpr DWORD SurfaceStrokeColorFlyout = 0x0F000000;
-    constexpr DWORD DividerStrokeColorDefault = 0x0F000000;
-    constexpr DWORD FocusStrokeColorOuter = 0xE4000F12;
-    constexpr DWORD LayerFillColorDefault = 0xFFF3F7F7;
-    constexpr DWORD SolidBackgroundFillColorBase = 0xFFE7EEEE;
-    constexpr DWORD SolidBackgroundFillColorSecondary = 0xFFE1E9E9;
-    constexpr DWORD SolidBackgroundFillColorTertiary = 0xFFFAFCFC;
-    constexpr DWORD SolidBackgroundFillColorBaseAlt = 0xFFD3DEDE;
+    constexpr DWORD CardStrokeColorDefault = 0x1C367272;
+    constexpr DWORD ControlStrongStrokeColorDefault = 0xD5367272;
+    constexpr DWORD ControlStrongStrokeColorDisabled = 0x66367272;
+    constexpr DWORD AccentFillColorDisabled = 0x66367272;
+    constexpr DWORD TextOnAccentFillColorDisabled = 0xFFEBF5F5;
+    constexpr DWORD SurfaceStrokeColorDefault = 0x60367272;
+    constexpr DWORD SurfaceStrokeColorFlyout = 0x1C367272;
+    constexpr DWORD DividerStrokeColorDefault = 0x1C367272;
+    constexpr DWORD FocusStrokeColorOuter = 0xFF1A3737;
+    constexpr DWORD LayerFillColorDefault = 0xFFE3F0F0;
+    constexpr DWORD SolidBackgroundFillColorBase = 0xFFD5E6E6;
+    constexpr DWORD SolidBackgroundFillColorSecondary = 0xFFCCE0E0;
+    constexpr DWORD SolidBackgroundFillColorTertiary = 0xFFEBF5F5;
+    constexpr DWORD SolidBackgroundFillColorBaseAlt = 0xFFBBD6D6;
     constexpr DWORD SystemFillColorCritical = 0xFFC42B1C;
     constexpr DWORD SystemFillColorCriticalBackground = 0xFFFDE7E9;
 }
@@ -115,7 +116,7 @@ void CMPCTheme::InitializeKelpieColors() {
         drawThemedControls = true;
         //not a fluent token: fluent's control strokes nearly vanish without mica behind them, and even the surface stroke
         //left buttons, combo boxes and text boxes hard to make out, so their frames use this
-        constexpr DWORD ControlStrokeColorVisible = 0x40FFFFFF;
+        constexpr DWORD ControlStrokeColorVisible = 0x6276BFBF;
 
         const COLORREF base = Opaque(SolidBackgroundFillColorBase);
         const COLORREF layer = Flatten(LayerFillColorDefault, base); //content surfaces sit one layer above the base
@@ -188,7 +189,7 @@ void CMPCTheme::InitializeKelpieColors() {
 
         ImageDisabledColor = Flatten(TextFillColorDisabled, WindowBGColor);
 
-        SliderChannelColor = Flatten(ControlStrongFillColorDefault, WindowBGColor);
+        SliderChannelColor = Flatten(ControlStrongFillColorDisabled, WindowBGColor); //dimmer than fluent's, or the turquoise fill would not stand out on it
         SliderThumbColor = Opaque(ControlSolidFillColorDefault); //fluent slider thumb: a solid disc with an accent dot
         SliderThumbBorderColor = Flatten(ControlStrokeColorSecondary, WindowBGColor);
 
@@ -196,7 +197,7 @@ void CMPCTheme::InitializeKelpieColors() {
 
         //the statistics and status bars stay a dark strip under the player bars, as in the Windows 11 dark style
         InfoBarBGColor = Opaque(SolidBackgroundFillColorBaseAlt);
-        InfoBarTextColor = RGB(228, 220, 205);
+        InfoBarTextColor = Opaque(TextFillColorSecondary);
         InfoBarBorderColor = InfoBarBGColor;
 
         TreeCtrlLineColor = Flatten(ControlStrongStrokeColorDisabled, ContentBGColor); //tree connector lines: a de-emphasised strong stroke
@@ -221,20 +222,23 @@ void CMPCTheme::InitializeKelpieColors() {
         StatusBarBGColor = Opaque(SolidBackgroundFillColorSecondary);
         StatusBarSeparatorColor = Flatten(DividerStrokeColorDefault, StatusBarBGColor);
 
-        ProgressBarBGColor = Flatten(ControlStrongStrokeColorDefault, WindowBGColor); //progress track
+        ProgressBarBGColor = SliderChannelColor; //progress track
 
-        SubresyncFadeText1 = Flatten(TextFillColorTertiary, ContentBGColor);
-        SubresyncFadeText2 = Flatten(TextFillColorDisabled, ContentBGColor);
+        SubresyncFadeText1 = Opaque(TextFillColorSecondary); //the faded texts are also drawn on the modified rows
+        SubresyncFadeText2 = RGB(73, 156, 156);
         SubresyncActiveFadeText = Flatten(TextFillColorSecondary, ContentBGColor);
-        SubresyncHLColor1 = Flatten(ControlStrongFillColorDisabled, ContentBGColor); //modified rows: a dimmed strong fill
+        SubresyncHLColor1 = Flatten(ControlStrongStrokeColorDisabled, ContentBGColor); //modified rows: a de-emphasised strong stroke
         SubresyncHLColor2 = Flatten(ControlFillColorSecondary, ContentBGColor); //adjusted rows: a control fill
         SubresyncGridSepColor = Flatten(ControlStrongStrokeColorDefault, ContentBGColor);
 
-        SeekbarCurrentPositionColor = RGB(220, 205, 181); //position mark, at least 3:1 against the played part
-        SeekbarChapterColor = RGB(138, 129, 112); //chapter marks
+        SeekbarCurrentPositionColor = RGB(201, 255, 255); //position mark and volume percentage, at least 4.5:1 against the played part
+        SeekbarChapterColor = RGB(165, 213, 213); //chapter marks, at least 3:1 against the played part
         SeekbarABColor = RGB(242, 13, 13);
 
         //mode independent in the Windows 10 palette
+        ComboboxArrowColor = Opaque(TextFillColorSecondary);
+        ComboboxArrowColorDisabled = Flatten(TextFillColorDisabled, ButtonFillColor);
+        HeaderCtrlSortArrowColor = Opaque(TextFillColorSecondary);
         CloseHoverColor = Opaque(KelpieLight::SystemFillColorCritical); //windows 11 uses the same close red in both modes
         ClosePushColor = Flatten(ControlStrokeColorOnAccentSecondary, CloseHoverColor); //pressed close: the on-accent stroke darkens the red
         W10DarkThemeTitlebarBGColor = base;
@@ -279,11 +283,11 @@ void CMPCTheme::InitializeKelpieColors() {
 
         WindowBorderColorLight = Flatten(SurfaceStrokeColorDefault, base);
         WindowBorderColorDim = Flatten(CardStrokeColorDefault, base);
-        NoBorderColor = RGB(169, 188, 189); //seekbar frame
+        NoBorderColor = RGB(147, 185, 185); //seekbar frame
         GripperPatternColor = Flatten(ControlStrongStrokeColorDisabled, WindowBGColor); //gripper dots: a de-emphasised strong stroke
 
-        ScrollBGColor = RGB(216, 227, 227); //unplayed part of the seekbar, also the scroll bar channel
-        ScrollProgressColor = RGB(67, 133, 133); //played part, at least 3:1 against the unplayed part
+        ScrollBGColor = RGB(213, 230, 230); //unplayed part of the seekbar, also the scroll bar channel
+        ScrollProgressColor = RGB(64, 136, 136); //played part, at least 3:1 against the unplayed part
         ScrollThumbColor = Flatten(ControlStrongFillColorDisabled, ScrollBGColor); //resting thumb: the dimmer of the two strong fills
         ScrollThumbHoverColor = Flatten(ControlStrongFillColorDefault, ScrollBGColor);
         ScrollThumbDragColor = Flatten(TextFillColorSecondary, ScrollBGColor); //dragged thumb: one step darker than the hover fill
@@ -321,7 +325,7 @@ void CMPCTheme::InitializeKelpieColors() {
 
         ImageDisabledColor = Flatten(TextFillColorDisabled, WindowBGColor);
 
-        SliderChannelColor = Flatten(ControlStrongFillColorDefault, WindowBGColor);
+        SliderChannelColor = Flatten(ControlStrongFillColorDisabled, WindowBGColor); //dimmer than fluent's, or the turquoise fill would not stand out on it
         SliderThumbColor = Opaque(ControlSolidFillColorDefault); //fluent slider thumb: a solid disc with an accent dot
         SliderThumbBorderColor = Flatten(ControlStrokeColorSecondary, WindowBGColor);
 
@@ -329,7 +333,7 @@ void CMPCTheme::InitializeKelpieColors() {
 
         //a black strip under light toolbars looks out of place in windows 11, so the statistics and status bars join the player bars
         InfoBarBGColor = PlayerBGColor;
-        InfoBarTextColor = TextFGColor;
+        InfoBarTextColor = Opaque(TextFillColorSecondary);
         InfoBarBorderColor = Flatten(DividerStrokeColorDefault, PlayerBGColor);
 
         TreeCtrlLineColor = Flatten(ControlStrongStrokeColorDisabled, ContentBGColor); //tree connector lines: a de-emphasised strong stroke
@@ -354,17 +358,17 @@ void CMPCTheme::InitializeKelpieColors() {
         StatusBarBGColor = Opaque(SolidBackgroundFillColorSecondary);
         StatusBarSeparatorColor = Flatten(DividerStrokeColorDefault, StatusBarBGColor);
 
-        ProgressBarBGColor = Flatten(ControlStrongStrokeColorDefault, WindowBGColor); //progress track
+        ProgressBarBGColor = SliderChannelColor; //progress track
 
-        SubresyncFadeText1 = Flatten(TextFillColorTertiary, ContentBGColor);
-        SubresyncFadeText2 = Flatten(TextFillColorDisabled, ContentBGColor);
+        SubresyncFadeText1 = Opaque(TextFillColorSecondary); //the faded texts are also drawn on the modified rows
+        SubresyncFadeText2 = RGB(54, 114, 114);
         SubresyncActiveFadeText = Flatten(TextFillColorSecondary, ContentBGColor);
-        SubresyncHLColor1 = Flatten(ControlStrongFillColorDisabled, ContentBGColor); //modified rows: a dimmed strong fill
+        SubresyncHLColor1 = Flatten(ControlStrongStrokeColorDisabled, ContentBGColor); //modified rows: a de-emphasised strong stroke
         SubresyncHLColor2 = Flatten(ControlAltFillColorQuarternary, ContentBGColor); //adjusted rows: the light control fills are near white and vanish over the layer, so the strongest alt fill stands in
         SubresyncGridSepColor = Flatten(ControlStrongStrokeColorDefault, ContentBGColor);
 
-        SeekbarCurrentPositionColor = RGB(15, 31, 33); //position mark, at least 3:1 against the played part
-        SeekbarChapterColor = RGB(111, 129, 131); //chapter marks
+        SeekbarCurrentPositionColor = RGB(8, 17, 19); //position mark and volume percentage, at least 4.5:1 against the played part
+        SeekbarChapterColor = RGB(26, 55, 55); //chapter marks, at least 3:1 against the played part
         SeekbarABColor = RGB(242, 13, 13);
 
         //mode independent in the Windows 10 palette, which draws these controls in dark mode only
@@ -379,13 +383,15 @@ void CMPCTheme::InitializeKelpieColors() {
         W10DarkThemeTitlebarInactiveBGColor = base;
         W10DarkThemeTitlebarFGColor = TextFGColor;
         W10DarkThemeTitlebarInactiveFGColor = Flatten(TextFillColorDisabled, base);
-        W10DarkThemeTitlebarIconPenColor = TextFGColor;
+        W10DarkThemeTitlebarIconPenColor = Opaque(TextOnAccentFillColorPrimary); //only drawn on the close red
         W10DarkThemeTitlebarControlHoverBGColor = Flatten(SubtleFillColorSecondary, base);
         W10DarkThemeTitlebarInactiveControlHoverBGColor = Flatten(SubtleFillColorSecondary, base);
         W10DarkThemeTitlebarControlPushedBGColor = Flatten(SubtleFillColorTertiary, base);
         W10DarkThemeWindowBorderColor = Flatten(SurfaceStrokeColorDefault, base);
     }
     ApplyAccentColors();
+    //the glyph on the accent fill is black or white there
+    CheckboxGlyphColor = EffectiveThemeMode() == ModernThemeMode::DARK ? Opaque(KelpieDark::SolidBackgroundFillColorBaseAlt) : Opaque(KelpieLight::TextOnAccentFillColorPrimary);
 }
 
 //the title bar, its text and the window border are drawn by windows; from windows 11 (build 22000) dwm takes their
