@@ -440,6 +440,13 @@ begin
 end;
 
 
+// The player adds /RELAUNCH=1 when it installs an update
+function IsPlayerUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
+end;
+
+
 function ShouldSkipPage(PageID: Integer): Boolean;
 begin
   // Hide the License page
@@ -607,7 +614,7 @@ end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
 var
-  iLanguage: Integer;
+  iLanguage, ResultCode: Integer;
 begin
   if CurStep = ssPostInstall then begin
     if IsTaskSelected('reset_settings') then begin
@@ -622,13 +629,18 @@ begin
     if IsTaskSelected('enable_features') then
       EnableFeatures();
 
+    // An update from the player keeps the language selected in the player
     iLanguage := StrToInt(ExpandConstant('{cm:langid}'));
-    if IsComponentSelected('mpcresources') then begin
+    if IsComponentSelected('mpcresources') and not IsPlayerUpdate() then begin
       if FileExists(ExpandConstant('{app}\{#mpchc_ini}')) then
         SetIniInt('Settings', 'InterfaceLanguage', iLanguage, ExpandConstant('{app}\{#mpchc_ini}'))
       else
         RegWriteDWordValue(HKCU, 'Software\MPC-Kelpie\MPC-Kelpie\Settings', 'InterfaceLanguage', iLanguage);
     end;
+
+    // Last, so that the player starts with all files and settings in place
+    if IsPlayerUpdate() then
+      ExecAsOriginalUser(ExpandConstant('{app}\{#mpchc_exe}'), '', ExpandConstant('{app}'), SW_SHOWNORMAL, ewNoWait, ResultCode);
   end;
 
 end;
