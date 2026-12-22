@@ -62,7 +62,9 @@ void CMPCThemeUtil::fulfillThemeReqs(CWnd* wnd, SpecialThemeCases specialCase /*
             DWORD staticStyle = (style & SS_TYPEMASK);
             CString windowTitle;
 
-            if (tChild->m_hWnd) {
+            //a combobox whose list was destroyed reports a length of -1, which makes CWnd::GetWindowText throw
+            //an installer does that when it asks the player to close, by sending WM_CLOSE to every top level window
+            if (tChild->m_hWnd && tChild->GetWindowTextLength() > 0) {
                 tChild->GetWindowText(windowTitle);
             }
             bool canSubclass = (CWnd::FromHandlePermanent(tChild->GetSafeHwnd()) == NULL); //refuse to subclass if already subclassed.  in this case the member class should be updated rather than dynamically subclassing
