@@ -196,6 +196,24 @@ bool CPlayerToolBar::LoadExternalToolBar(CImage& image, float svgscale, CStringW
     return false;
 }
 
+// External toolbars can have fewer buttons than the built-in one, take the missing ones from there
+static void AddMissingButtons(CImage& image, UINT resourceID, float svgscale)
+{
+    CImage builtin, merged;
+    if (FAILED(SVGImage::Load(resourceID, builtin, svgscale))
+            || builtin.GetHeight() != image.GetHeight() || builtin.GetWidth() <= image.GetWidth()
+            || !merged.Create(builtin.GetWidth(), builtin.GetHeight(), 32)) {
+        return;
+    }
+    const int width = image.GetWidth();
+    for (int y = 0; y < merged.GetHeight(); y++) {
+        memcpy(merged.GetPixelAddress(0, y), image.GetPixelAddress(0, y), width * 4);
+        memcpy(merged.GetPixelAddress(width, y), builtin.GetPixelAddress(width, y), (merged.GetWidth() - width) * 4);
+    }
+    image.Destroy();
+    image.Attach(merged.Detach());
+}
+
 void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, std::unique_ptr<CImageList> &imageList) {
     auto& s = AfxGetAppSettings();
 
@@ -232,6 +250,7 @@ void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, 
         resourceID = IDF_SVG_BUTTONS64;
         svgscale = targetsize / 64.0f;
     }
+    const UINT defaultResourceID = resourceID;
     //MPC-Kelpie: the MPC-Kelpie theme style has its own built-in icons, in the same layout as buttons*.svg
     static_assert(IDF_SVG_BUTTONS64 - IDF_SVG_BUTTONS16 == 4 && IDF_SVG_KELPIE_BUTTONS64 - IDF_SVG_KELPIE_BUTTONS16 == 4, "toolbar icon resources must be consecutive");
     if (AppIsThemeLoaded() && CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
@@ -247,6 +266,7 @@ void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, 
 
     bool buttonsImageLoaded = false;
     if (LoadExternalToolBar(image, svgscale, resolutionPostfix)) {
+        AddMissingButtons(image, defaultResourceID, svgscale);
         buttonsImageLoaded = true;
     } else {
         s.nToolbarType = CAppSettings::INTERNAL_TOOLBAR;
