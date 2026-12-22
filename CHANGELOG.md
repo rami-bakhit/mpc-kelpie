@@ -25,6 +25,8 @@ the date the change was first made.
 - The Color Controls button has its own icon with the toolbars from the
   `Toolbars` folder instead of a greyed-out Play icon (2026-12-22).
 - The mouse pointer is no longer hidden while a menu is open (2026-12-22).
+- The installer can close the player while a file is open. Before, it reported
+  that it was unable to close the application (2026-12-22).
 
 ## [kelpie-2.8.7-1] - 2026-12-22
 
