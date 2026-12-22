@@ -7,6 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Release tags are named `kelpie-<upstream version>-<n>`. Each entry includes
 the date the change was first made.
 
+## [Unreleased]
+
+### Fixed
+
+- The Color Controls button has its own icon with the toolbars from the
+  `Toolbars` folder instead of a greyed-out Play icon (2026-12-22).
+
 ## [kelpie-2.8.7-1] - 2026-12-22
 
 Based on [clsid2/mpc-hc](https://github.com/clsid2/mpc-hc) `develop` at
@@ -154,6 +161,7 @@ New options are located in Options > Advanced and are disabled by default.
   [rami-bakhit/MPCVideoRenderer](https://github.com/rami-bakhit/MPCVideoRenderer),
   which also applies hue and saturation to Dolby Vision video (2026-09-26).
 
+[Unreleased]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.7-1...HEAD
 [kelpie-2.8.7-1]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.4-2...kelpie-2.8.7-1
 [kelpie-2.8.4-2]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.4-1...kelpie-2.8.4-2
 [kelpie-2.8.4-1]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.2-2...kelpie-2.8.4-1
