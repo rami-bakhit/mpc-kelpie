@@ -163,6 +163,18 @@ void CMPCThemeTreeCtrl::OnNMCustomdraw(NMHDR* pNMHDR, LRESULT* pResult)
                         *pResult = CDRF_NEWFONT;
                     }
                 }
+                if (CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
+                    //the explorer theme has a grey or blue selection and white or black arrows, so these are drawn in postpaint
+                    kelpieItemHot = isHot;
+                    pNMCD->uItemState &= ~(CDIS_FOCUS | CDIS_HOT | CDIS_SELECTED);
+                    pstCD->clrTextBk = CMPCTheme::ContentBGColor;
+                    *pResult |= CDRF_NOTIFYPOSTPAINT;
+                }
+                break;
+            case CDDS_ITEMPOSTPAINT:
+                if (CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
+                    drawKelpieItem(pstCD);
+                }
                 break;
             default:
                 *pResult = CDRF_DODEFAULT;
@@ -171,6 +183,62 @@ void CMPCThemeTreeCtrl::OnNMCustomdraw(NMHDR* pNMHDR, LRESULT* pResult)
     } else {
         __super::OnPaint();
     }
+}
+
+void CMPCThemeTreeCtrl::drawKelpieItem(NMTVCUSTOMDRAW* pstCD)
+{
+    const HTREEITEM hItem = (HTREEITEM)pstCD->nmcd.dwItemSpec;
+    CDC* pDC = CDC::FromHandle(pstCD->nmcd.hdc);
+    const int savedDC = pDC->SaveDC();
+
+    const bool isSelected = (GetItemState(hItem, TVIS_SELECTED) & TVIS_SELECTED)
+                            && (GetFocus() == this || (GetStyle() & TVS_SHOWSELALWAYS));
+    CRect rcLabel;
+    if ((isSelected || kelpieItemHot) && GetItemRect(hItem, &rcLabel, TRUE)) {
+        pDC->FillSolidRect(rcLabel, CMPCTheme::ContentBGColor);
+        rcLabel.DeflateRect(0, 1);
+        pDC->FillSolidRect(rcLabel, isSelected ? CMPCTheme::TreeCtrlFocusColor : CMPCTheme::TreeCtrlHoverColor);
+        pDC->SelectObject(GetFont());
+        pDC->SetBkMode(TRANSPARENT);
+        pDC->SetTextColor(IsWindowEnabled() ? CMPCTheme::TextFGColor : CMPCTheme::ButtonDisabledFGColor);
+        pDC->DrawTextW(GetItemText(hItem), rcLabel, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    }
+
+    if ((GetStyle() & TVS_HASBUTTONS) && GetChildItem(hItem)) {
+        CRect rcButton;
+        TVGETITEMPARTRECTINFO partInfo = { hItem, &rcButton, TVGIPR_BUTTON };
+        if (SendMessage(TVM_GETITEMPARTRECT, 0, (LPARAM)&partInfo)) {
+            DpiHelper dpi;
+            dpi.Override(GetSafeHwnd());
+            const CPoint center = rcButton.CenterPoint();
+            CRect rcArrow(center, CSize(0, 0));
+            rcArrow.InflateRect(dpi.ScaleX(5), dpi.ScaleY(5));
+            pDC->FillSolidRect(rcArrow, CMPCTheme::ContentBGColor);
+
+            const Gdiplus::REAL s = (Gdiplus::REAL)dpi.ScaleFactorX();
+            const Gdiplus::REAL x = (Gdiplus::REAL)center.x, y = (Gdiplus::REAL)center.y;
+            const Gdiplus::PointF expanded[] = { { x - 3.5f * s, y - 1.75f * s }, { x, y + 1.75f * s }, { x + 3.5f * s, y - 1.75f * s } };
+            const Gdiplus::PointF collapsed[] = { { x - 1.75f * s, y - 3.5f * s }, { x + 1.75f * s, y }, { x - 1.75f * s, y + 3.5f * s } };
+            const Gdiplus::PointF* arrow = (GetItemState(hItem, TVIS_EXPANDED) & TVIS_EXPANDED) ? expanded : collapsed;
+            const COLORREF arrowColor = CMPCTheme::SubmenuColor; //as the submenu arrows
+            if (pDC->GetLayout() & LAYOUT_RTL) { //gdi+ does not follow a mirrored dc
+                CPen pen(PS_SOLID, dpi.ScaleX(1), arrowColor);
+                pDC->SelectObject(&pen);
+                POINT points[3];
+                for (int i = 0; i < 3; i++) {
+                    points[i] = { std::lround(arrow[i].X), std::lround(arrow[i].Y) };
+                }
+                pDC->Polyline(points, 3);
+                pDC->RestoreDC(savedDC); //before the pen is destroyed
+                return;
+            }
+            Gdiplus::Graphics gfx(pDC->m_hDC);
+            gfx.SetSmoothingMode(Gdiplus::SmoothingModeAntiAlias);
+            Gdiplus::Pen pen(Gdiplus::Color(GetRValue(arrowColor), GetGValue(arrowColor), GetBValue(arrowColor)), 1.25f * s);
+            gfx.DrawLines(&pen, arrow, 3);
+        }
+    }
+    pDC->RestoreDC(savedDC);
 }
 
 void CMPCThemeTreeCtrl::doEraseBkgnd(CDC* pDC)

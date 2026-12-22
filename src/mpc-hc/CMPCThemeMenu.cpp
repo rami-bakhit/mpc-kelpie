@@ -434,8 +434,65 @@ void CMPCThemeMenu::GetRects(const Dimensions& dim, RECT rcItem, CRect& rectFull
     rectArrow.SetRect(rectM.right - dim.subMenuPadding, rectM.top, rectM.right, rectM.bottom);
 }
 
+//a popup window showing one of our menus, not for example a menu of a file dialog. Caller must not hold liveItemsMutex
+bool CMPCThemeMenu::isKelpiePopup(HWND hWnd)
+{
+    if (!AppNeedsThemedMenus() || CMPCTheme::EffectiveThemeStyle() != CMPCTheme::ModernThemeStyle::KELPIE) {
+        return false;
+    }
+    const HMENU hMenu = (HMENU)::SendMessageW(hWnd, MN_GETHMENU, 0, 0);
+    std::lock_guard<std::mutex> guard(liveItemsMutex);
+    return std::any_of(liveMenus.begin(), liveMenus.end(), [hMenu](const CMPCThemeMenu* menu) { return menu->m_hMenu == hMenu; });
+}
+
+void CMPCThemeMenu::drawKelpieFrame(HWND hWnd, HDC hDC)
+{
+    CRect rc;
+    ::GetWindowRect(hWnd, &rc);
+    rc.OffsetRect(-rc.TopLeft());
+    CBrush brush(CMPCTheme::TooltipBorderColor); //the frame of the tooltips, which have the same background
+    ::FrameRect(hDC, &rc, brush);
+}
+
+LRESULT CALLBACK CMPCThemeMenu::kelpiePopupProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR)
+{
+    const LRESULT ret = ::DefSubclassProc(hWnd, message, wParam, lParam);
+    if (message == WM_NCDESTROY) {
+        ::RemoveWindowSubclass(hWnd, kelpiePopupProc, id);
+    } else if (message == WM_PRINT && (lParam & PRF_NONCLIENT) && isKelpiePopup(hWnd)) {
+        drawKelpieFrame(hWnd, (HDC)wParam);
+    } else if (message == WM_NCPAINT && isKelpiePopup(hWnd)) {
+        if (HDC hDC = ::GetWindowDC(hWnd)) {
+            drawKelpieFrame(hWnd, hDC);
+            ::ReleaseDC(hWnd, hDC);
+        }
+    }
+    return ret;
+}
+
+//windows draws the frame of a popup in grey, after this it is drawn again in the Kelpie palette.
+//called when an item is drawn, which is after the first paint of the frame, so the frame is also drawn here
+void CMPCThemeMenu::themeKelpiePopups()
+{
+    if (!AppNeedsThemedMenus() || CMPCTheme::EffectiveThemeStyle() != CMPCTheme::ModernThemeStyle::KELPIE) {
+        return;
+    }
+    ::EnumThreadWindows(::GetCurrentThreadId(), [](HWND hWnd, LPARAM) -> BOOL {
+        WCHAR className[16] = {};
+        if (::GetClassNameW(hWnd, className, _countof(className)) && !wcscmp(className, L"#32768") && isKelpiePopup(hWnd)) {
+            ::SetWindowSubclass(hWnd, kelpiePopupProc, 1, 0);
+            if (HDC hDC = ::GetWindowDC(hWnd)) {
+                drawKelpieFrame(hWnd, hDC);
+                ::ReleaseDC(hWnd, hDC);
+            }
+        }
+        return TRUE;
+    }, 0);
+}
+
 void CMPCThemeMenu::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
+    themeKelpiePopups();
     CAutoLock cAutoLock(&resourceLock); //make sure our resources are protected
     std::lock_guard<std::mutex> guard(liveItemsMutex);
     MenuObject* menuObject = (MenuObject*)lpDrawItemStruct->itemData;

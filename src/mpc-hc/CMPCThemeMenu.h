@@ -67,6 +67,10 @@ protected:
     };
     static Dimensions& getDimensions(UINT dpi); //caller must hold resourceLock
     static UINT getOwnerDpi();
+    static bool isKelpiePopup(HWND hWnd);
+    static void drawKelpieFrame(HWND hWnd, HDC hDC);
+    static void themeKelpiePopups();
+    static LRESULT CALLBACK kelpiePopupProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR refData);
     UINT findID(UINT& i, bool byCommand);
     void cleanupItem(UINT nPosition, UINT nFlags);
     bool isOSMenu = false;

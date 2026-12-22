@@ -164,6 +164,7 @@ void CMPCThemeResizablePropertySheet::fulfillThemeReqs()
     CMPCThemeUtil::enableWindows10DarkFrame(this);
     if (AppIsThemeLoaded()) {
         SetSizeGripBkMode(TRANSPARENT); //fix for gripper in mpc theme
+        CMPCTheme::ThemeKelpieSizeGrip(m_hWnd);
     }
     CMPCThemeUtil::fulfillThemeReqs((CWnd*)this);
 }

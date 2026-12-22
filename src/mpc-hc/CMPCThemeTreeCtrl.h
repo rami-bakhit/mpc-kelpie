@@ -28,5 +28,7 @@ protected:
     CMPCThemeToolTipCtrl themedToolTip, tvsTooltip;
     UINT_PTR themedToolTipCid;
     void doEraseBkgnd(CDC* pDC);
+    bool kelpieItemHot = false;
+    void drawKelpieItem(NMTVCUSTOMDRAW* pstCD);
 };
 

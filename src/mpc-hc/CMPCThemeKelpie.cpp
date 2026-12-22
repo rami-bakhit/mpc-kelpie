@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "CMPCTheme.h"
+#include "DpiHelper.h"
 #include "mplayerc.h"
 #include <VersionHelpersInternal.h>
 #include <dwmapi.h>
@@ -411,4 +412,50 @@ void CMPCTheme::ApplyKelpieFrameColors(HWND hWnd) {
     DwmSetWindowAttribute(hWnd, dwmCaptionColor, &caption, sizeof(caption));
     DwmSetWindowAttribute(hWnd, dwmTextColor, &text, sizeof(text));
     DwmSetWindowAttribute(hWnd, dwmBorderColor, &border, sizeof(border));
+}
+
+//dots in the bottom right corner of a size grip or a status bar, windows draws them in grey
+void CMPCTheme::DrawKelpieSizeGrip(HWND hWnd, HDC hDC) {
+    DpiHelper dpi;
+    dpi.Override(hWnd);
+    const int dot = dpi.ScaleX(2);
+    const int step = dot + dpi.ScaleFloorX(1);
+    RECT rc;
+    ::GetClientRect(hWnd, &rc);
+    const int right = rc.right - dpi.ScaleX(2), bottom = rc.bottom - dpi.ScaleX(2);
+    HBRUSH brush = ::CreateSolidBrush(GripperPatternColor);
+    for (int row = 0; row < 3; row++) {
+        for (int column = 0; column < 3 - row; column++) {
+            const RECT rcDot = { right - column * step - dot, bottom - row * step - dot, right - column * step, bottom - row * step };
+            ::FillRect(hDC, &rcDot, brush);
+        }
+    }
+    ::DeleteObject(brush);
+}
+
+static LRESULT CALLBACK KelpieSizeGripProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR id, DWORD_PTR) {
+    if (message == WM_NCDESTROY) {
+        ::RemoveWindowSubclass(hWnd, KelpieSizeGripProc, id);
+    } else if ((message == WM_PAINT || message == WM_PRINTCLIENT) && AppNeedsThemedControls()
+               && CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
+        if (wParam) {
+            CMPCTheme::DrawKelpieSizeGrip(hWnd, (HDC)wParam);
+        } else {
+            PAINTSTRUCT ps;
+            CMPCTheme::DrawKelpieSizeGrip(hWnd, ::BeginPaint(hWnd, &ps));
+            ::EndPaint(hWnd, &ps);
+        }
+        return 0;
+    }
+    return ::DefSubclassProc(hWnd, message, wParam, lParam);
+}
+
+//the size grip of a resizable dialog; the style is checked when it paints, so it follows a change of the theme
+void CMPCTheme::ThemeKelpieSizeGrip(HWND hDialog) {
+    HWND hGrip = nullptr;
+    while ((hGrip = ::FindWindowExW(hDialog, hGrip, WC_SCROLLBARW, nullptr)) != nullptr) {
+        if (::GetWindowLongPtrW(hGrip, GWL_STYLE) & (SBS_SIZEGRIP | SBS_SIZEBOX)) {
+            ::SetWindowSubclass(hGrip, KelpieSizeGripProc, 1, 0);
+        }
+    }
 }
