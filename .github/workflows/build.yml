@@ -109,14 +109,11 @@ jobs:
           Get-File "https://files.1f0.de/mingw/$env:GCC_PACKAGE" $env:GCC_SHA256 "$env:RUNNER_TEMP\gcc.7z"
           7z x "$env:RUNNER_TEMP\gcc.7z" -oC:\msys64\mingw64 -y -bso0
           C:\msys64\mingw64\bin\x86_64-w64-mingw32-gcc.exe --version
-          # Without this the About dialog would show the GCC of the runner image
-          'C:\msys64\mingw64\bin' >> $env:GITHUB_PATH
 
           $nasm = "nasm-$env:NASM_VERSION"
           Get-File "https://www.nasm.us/pub/nasm/releasebuilds/$env:NASM_VERSION/win64/$nasm-win64.zip" $env:NASM_SHA256 "$env:RUNNER_TEMP\nasm.zip"
           Expand-Archive "$env:RUNNER_TEMP\nasm.zip" $env:RUNNER_TEMP
           & "$env:RUNNER_TEMP\$nasm\nasm.exe" -v
-          "$env:RUNNER_TEMP\$nasm" >> $env:GITHUB_PATH
 
           Get-File "https://github.com/clsid2/mpc-hc/releases/download/$env:MPCHC_RELEASE/MPC-HC.$env:MPCHC_RELEASE.x64.zip" $env:MPCHC_RELEASE_SHA256 "$env:RUNNER_TEMP\mpc-hc.zip"
           7z e "$env:RUNNER_TEMP\mpc-hc.zip" -odistrib\x64 MediaInfo.dll -y -bso0
@@ -159,9 +156,13 @@ jobs:
           # The x64 installer includes the renderer only when the x86 file exists too
           New-Item -ItemType File -Force distrib\MPCVR\MpcVideoRenderer.ax | Out-Null
 
+      # cmd ignores a PATH longer than 8191 characters. The nested builds add the
+      # Visual Studio folders several times, so start without the runner's own PATH
       - name: Build MPC-Kelpie
         shell: cmd
-        run: build.bat x64 Installer Silent Nocolors < NUL
+        run: |
+          set "PATH=C:\msys64\mingw64\bin;%RUNNER_TEMP%\nasm-%NASM_VERSION%;%SystemRoot%\System32;%SystemRoot%;%SystemRoot%\System32\Wbem;%SystemRoot%\System32\WindowsPowerShell\v1.0;C:\Program Files\Git\cmd"
+          build.bat x64 Installer Silent Nocolors < NUL
 
       # build.bat does not fail when Inno Setup is missing or a translation is not built
       - name: Check the build
