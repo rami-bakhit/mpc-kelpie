@@ -1,0 +1,260 @@
+name: Build
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md', kelpie-version.txt]
+  push:
+    tags: ['kelpie-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # MPC Video Renderer in the packages, change both after an update of the renderer:
+  # commit in rami-bakhit/MPCVideoRenderer and commit in Aleksoid1978/VideoRenderer
+  # that the revision number is counted from
+  MPCVR_COMMIT: ea9e2b7952df1f83ca919347ff411db2a77185bf
+  MPCVR_BASE: 72cc5eb9c7cae60eb3442386e66733a90493bf54
+
+  # Stable MPC-HC release that MediaInfo.dll is taken from
+  MPCHC_RELEASE: 2.8.7
+  MPCHC_RELEASE_SHA256: 4b4cc555caefa144e051f0f2a76bad4e54175c522354fcba62834536fc33dbcb
+
+  GCC_PACKAGE: mingw-w64-gcc-15.3-stable-r45.7z
+  GCC_SHA256: ded5d9e6ed87b503747665d18bd26d99ccc0988220c73482deb444584c0a7864
+  NASM_VERSION: 2.16.03
+  NASM_SHA256: 3ee4782247bcb874378d02f7eab4e294a84d3d15f3f6ee2de2f47a46aa7226e6
+
+  MPCHC_WINSDK_VER: 10.0.26100.0
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 120
+
+    steps:
+      - name: Configure Git
+        run: |
+          git config --global core.autocrlf true
+          git config --global core.longpaths true
+
+      - name: Check out the repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      # The build number is counted from the last upstream tag and the version
+      # text contains the branch and its base on develop
+      - name: Prepare the version data
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.ref_type == 'tag' && 'main' || github.ref_name }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          git checkout --quiet -B $env:BRANCH HEAD
+          git branch --force develop origin/develop
+          git fetch --quiet https://github.com/clsid2/mpc-hc.git 'refs/tags/*:refs/tags/*'
+          git describe --long --match '[0-9]*'
+
+      - name: Check out the submodules
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          for ($try = 1; ; $try++) {
+            try {
+              git submodule update --init --recursive --depth 1 --jobs 4
+              # The LAV Filters build number is counted from the last tag
+              if ((git -C src/thirdparty/LAVFilters/src rev-parse --is-shallow-repository) -eq 'true') {
+                git -C src/thirdparty/LAVFilters/src fetch --quiet --unshallow --tags --no-recurse-submodules origin
+              }
+              break
+            } catch {
+              if ($try -eq 4) { throw }
+              Write-Host "::warning::Attempt $try failed: $_"
+              Start-Sleep -Seconds (30 * $try)
+            }
+          }
+
+      - name: Set up Python
+        id: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install the build tools
+        env:
+          PYTHON_EXE: ${{ steps.python.outputs.python-path }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          function Get-File($Url, $Sha256, $Path) {
+            curl.exe --fail --silent --show-error --location --retry 5 --retry-all-errors --output $Path $Url
+            $hash = (Get-FileHash $Path -Algorithm SHA256).Hash
+            if ($hash -ne $Sha256) { throw "Unexpected SHA-256 of ${Url}: $hash" }
+          }
+
+          & $env:PYTHON_EXE -m pip install --disable-pip-version-check polib==1.2.0
+
+          C:\msys64\usr\bin\bash.exe -lc 'pacman -Sy --noconfirm --needed make diffutils pkgconf'
+
+          Get-File "https://files.1f0.de/mingw/$env:GCC_PACKAGE" $env:GCC_SHA256 "$env:RUNNER_TEMP\gcc.7z"
+          7z x "$env:RUNNER_TEMP\gcc.7z" -oC:\msys64\mingw64 -y -bso0
+          C:\msys64\mingw64\bin\x86_64-w64-mingw32-gcc.exe --version
+          # Without this the About dialog would show the GCC of the runner image
+          'C:\msys64\mingw64\bin' >> $env:GITHUB_PATH
+
+          $nasm = "nasm-$env:NASM_VERSION"
+          Get-File "https://www.nasm.us/pub/nasm/releasebuilds/$env:NASM_VERSION/win64/$nasm-win64.zip" $env:NASM_SHA256 "$env:RUNNER_TEMP\nasm.zip"
+          Expand-Archive "$env:RUNNER_TEMP\nasm.zip" $env:RUNNER_TEMP
+          & "$env:RUNNER_TEMP\$nasm\nasm.exe" -v
+          "$env:RUNNER_TEMP\$nasm" >> $env:GITHUB_PATH
+
+          Get-File "https://github.com/clsid2/mpc-hc/releases/download/$env:MPCHC_RELEASE/MPC-HC.$env:MPCHC_RELEASE.x64.zip" $env:MPCHC_RELEASE_SHA256 "$env:RUNNER_TEMP\mpc-hc.zip"
+          7z e "$env:RUNNER_TEMP\mpc-hc.zip" -odistrib\x64 MediaInfo.dll -y -bso0
+          if (!(Test-Path distrib\x64\MediaInfo.dll)) { throw 'MediaInfo.dll not found in the MPC-HC release' }
+
+          @"
+          @ECHO OFF
+          SET "MPCHC_MSYS=C:\msys64"
+          SET "MPCHC_MINGW32=C:\msys64\mingw64"
+          SET "MPCHC_MINGW64=C:\msys64\mingw64"
+          SET "MSYSTEM=MINGW32"
+          SET "MSYS2_PATH_TYPE=inherit"
+          SET "MPCHC_LAV_TOOLCHAIN=GCC"
+          SET "MPCHC_LAV_JOBS=$env:NUMBER_OF_PROCESSORS"
+          SET "MPCHC_PYTHON=$(Split-Path $env:PYTHON_EXE)"
+          "@ | Set-Content build.user.bat -Encoding ascii
+
+      - name: Build MPC Video Renderer
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $dir = "$env:RUNNER_TEMP\mpcvr"
+          $url = 'https://github.com/rami-bakhit/MPCVideoRenderer.git'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = git ls-remote $url "refs/tags/$env:GITHUB_REF_NAME^{}"
+            if ("$tag" -notlike "$env:MPCVR_COMMIT*") {
+              throw "Tag $env:GITHUB_REF_NAME in the MPCVideoRenderer repository is missing or is not at $env:MPCVR_COMMIT"
+            }
+          }
+          git clone --quiet --no-checkout $url $dir
+          git -C $dir checkout --quiet -B fix/dovi-hue-saturation $env:MPCVR_COMMIT
+          git -C $dir submodule update --init --recursive
+          # update_revision.cmd reads the revision from Aleksoid1978/master
+          git -C $dir fetch --quiet --no-tags https://github.com/Aleksoid1978/VideoRenderer.git "${env:MPCVR_BASE}:refs/remotes/Aleksoid1978/master"
+
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          & "$vs\MSBuild\Current\Bin\MSBuild.exe" "$dir\MpcVideoRenderer.sln" /nologo /m /v:minimal /t:Build /p:Configuration=Release /p:Platform=x64
+
+          New-Item -ItemType Directory -Force distrib\MPCVR | Out-Null
+          Copy-Item "$dir\_bin\Filter_x64\MpcVideoRenderer64.ax" distrib\MPCVR
+          # The x64 installer includes the renderer only when the x86 file exists too
+          New-Item -ItemType File -Force distrib\MPCVR\MpcVideoRenderer.ax | Out-Null
+
+      - name: Build MPC-Kelpie
+        shell: cmd
+        run: build.bat x64 Installer Silent Nocolors < NUL
+
+      # build.bat does not fail when Inno Setup is missing or a translation is not built
+      - name: Check the build
+        run: |
+          $bin = 'bin\mpc-hc_x64'
+          $expected = [ordered]@{
+            'bin\MPC-Kelpie.*.x64.exe'       = 1
+            "$bin\mpc-kelpie64.exe"          = 1
+            "$bin\mpciconlib.dll"            = 1
+            "$bin\Lang\mpcresources.*.dll"   = 44
+            "$bin\LAVFilters64\LAV*.ax"      = 3
+            "$bin\LAVFilters64\*-lav-*.dll"  = 6
+            "$bin\LAVFilters64\libbluray.dll" = 1
+            "$bin\LAVFilters64\IntelQuickSyncDecoder.dll" = 1
+            "$bin\LAVFilters64\*.manifest"   = 1
+          }
+          $failed = $false
+          foreach ($item in $expected.GetEnumerator()) {
+            $count = @(Get-ChildItem $item.Key -File -ErrorAction Ignore | Where-Object Length -gt 0).Count
+            Write-Host "$($item.Key): $count"
+            if ($count -ne $item.Value) {
+              Write-Host "::error::$($item.Key): $count files instead of $($item.Value)"
+              $failed = $true
+            }
+          }
+
+          # A revision of 0 means that the tags or the history were not found
+          $revisions = [ordered]@{
+            'MPC-Kelpie'         = (Select-String 'MPC_VERSION_REV (\d+)' build\version_rev.h).Matches[0].Groups[1].Value
+            'LAV Filters'        = (Select-String 'LAV_VERSION_BUILD (\d+)' src\thirdparty\LAVFilters\src\common\includes\version_rev.h).Matches[0].Groups[1].Value
+            'MPC Video Renderer' = (Get-Item distrib\MPCVR\MpcVideoRenderer64.ax).VersionInfo.FilePrivatePart
+          }
+          foreach ($item in $revisions.GetEnumerator()) {
+            Write-Host "$($item.Key) revision: $($item.Value)"
+            if ([int]$item.Value -eq 0) {
+              Write-Host "::error::$($item.Key) has no revision number"
+              $failed = $true
+            }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Create the packages
+        env:
+          PYTHON_EXE: ${{ steps.python.outputs.python-path }}
+          PYTHONUNBUFFERED: 1
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $options = '--ref', $env:GITHUB_REF_NAME, '--mpcvr-ref', $env:GITHUB_REF_NAME
+          } else {
+            $options = , '--no-sources'
+          }
+          & $env:PYTHON_EXE contrib\kelpie-package.py @options
+
+      - name: Upload the packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: bin/kelpie-release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+      - name: Upload the logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs
+          path: |
+            bin/logs/
+            src/thirdparty/LAVFilters/src/bin_x64/thirdparty/ffmpeg/make.log
+            src/thirdparty/LAVFilters/src/bin_x64/thirdparty/ffmpeg/ffbuild/config.*
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download the packages
+        uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+
+      - name: Create a draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd packages && sha256sum --check SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "MPC-Kelpie ${GITHUB_REF_NAME#kelpie-}" --notes "" packages/*
