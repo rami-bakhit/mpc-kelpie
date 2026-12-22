@@ -179,7 +179,9 @@ void CMPCThemeStatusBar::OnPaint()
     }
 
     // Draw size gripper if present
-    if (GetStyle() & SBARS_SIZEGRIP) {
+    if ((GetStyle() & SBARS_SIZEGRIP) && CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
+        CMPCTheme::DrawKelpieSizeGrip(m_hWnd, dc.GetSafeHdc());
+    } else if (GetStyle() & SBARS_SIZEGRIP) {
         DpiHelper dpiHelper;
         dpiHelper.Override(GetSafeHwnd());
         CRect rcGripper = rcClient;

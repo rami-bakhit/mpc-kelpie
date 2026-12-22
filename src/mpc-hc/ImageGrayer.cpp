@@ -21,6 +21,7 @@
 #include "stdafx.h"
 #include "ImageGrayer.h"
 #include "CMPCTheme.h"
+#include "mplayerc.h"
 
 struct HLS {
     double H, L, S;
@@ -137,6 +138,20 @@ bool ImageGrayer::Gray(const CImage& imgSource, CImage& imgDest, float brightnes
     return true;
 }
 
+// Turns the greys of an image into shades of a colour
+static void Tint(CImage& img, COLORREF color)
+{
+    BYTE* bits = static_cast<BYTE*>(img.GetBits());
+    for (int y = 0; y < img.GetHeight(); y++, bits += img.GetPitch()) {
+        RGBQUAD* p = reinterpret_cast<RGBQUAD*>(bits);
+        for (int x = 0; x < img.GetWidth(); x++) {
+            p[x].rgbRed = BYTE(p[x].rgbRed * GetRValue(color) / 255);
+            p[x].rgbGreen = BYTE(p[x].rgbGreen * GetGValue(color) / 255);
+            p[x].rgbBlue = BYTE(p[x].rgbBlue * GetBValue(color) / 255);
+        }
+    }
+}
+
 bool ImageGrayer::UpdateColor(const CImage& imgSource, CImage& imgDest, bool disabled, mpcColorStyle colorStyle)
 {
     // Force to 32-bit
@@ -172,7 +187,13 @@ bool ImageGrayer::UpdateColor(const CImage& imgSource, CImage& imgDest, bool dis
         return Gray(imgSource, imgDest);
     } else if (colorStyle == ImageGrayer::mpcGrayDisabled) {
         if (disabled) {
-            return Gray(imgSource, imgDest, 0.5f);
+            if (!Gray(imgSource, imgDest, 0.5f)) {
+                return false;
+            }
+            if (AppIsThemeLoaded() && CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
+                Tint(imgDest, CMPCTheme::AccentLight3); //no grey in the Kelpie style
+            }
+            return true;
         } else {
             imgDest = imgSource;
         }

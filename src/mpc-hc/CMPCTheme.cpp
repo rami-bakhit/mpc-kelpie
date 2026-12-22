@@ -615,6 +615,10 @@ void CMPCTheme::InitializeColors() {
     InfoBarBGColor = RGB(0, 0, 0);
     InfoBarTextColor = RGB(255, 255, 255);
     InfoBarBorderColor = RGB(0, 0, 0);
+    //not every palette sets these, so a live switch must not keep the last one's
+    ComboboxArrowColor = RGB(200, 200, 200);
+    ComboboxArrowColorDisabled = RGB(100, 100, 100);
+    HeaderCtrlSortArrowColor = RGB(200, 200, 200);
     if (themeStyle == ModernThemeStyle::KELPIE) {
         InitializeKelpieColors();
     } else if (isWindows11Style) {

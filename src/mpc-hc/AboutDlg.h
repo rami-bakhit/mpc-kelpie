@@ -62,6 +62,7 @@ protected:
     //{{AFX_MSG(CAboutDlg)
     afx_msg void OnCopyToClipboard();
     afx_msg void OnHomepage(NMHDR* pNMHDR, LRESULT* pResult);
+    afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor);
     //}}AFX_MSG
     DECLARE_MESSAGE_MAP()
 };

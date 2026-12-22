@@ -221,6 +221,14 @@ BOOL CAboutDlg::OnInitDialog()
     GetDlgItem(IDOK)->SetFocus();
     fulfillThemeReqs();
 
+    if (AppNeedsThemedControls() && CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE) {
+        //let the link take its colour from OnCtlColor instead of the blue of Windows
+        LITEM item = {};
+        item.mask = LIF_ITEMINDEX | LIF_STATE;
+        item.state = item.stateMask = LIS_DEFAULTCOLORS;
+        GetDlgItem(IDC_HOMEPAGE_LINK)->SendMessage(LM_SETITEM, 0, (LPARAM)&item);
+    }
+
     return FALSE;
 }
 
@@ -248,12 +256,23 @@ BEGIN_MESSAGE_MAP(CAboutDlg, CMPCThemeDialog)
     //}}AFX_MSG_MAP
     ON_NOTIFY(NM_CLICK, IDC_HOMEPAGE_LINK, OnHomepage)
     ON_BN_CLICKED(IDC_BUTTON1, OnCopyToClipboard)
+    ON_WM_CTLCOLOR()
 END_MESSAGE_MAP()
 
 void CAboutDlg::OnHomepage(NMHDR* pNMHDR, LRESULT* pResult)
 {
     ShellExecute(m_hWnd, _T("open"), WEBSITE_URL, nullptr, nullptr, SW_SHOWDEFAULT);
     *pResult = 0;
+}
+
+HBRUSH CAboutDlg::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
+{
+    HBRUSH hbr = __super::OnCtlColor(pDC, pWnd, nCtlColor);
+    if (AppNeedsThemedControls() && CMPCTheme::EffectiveThemeStyle() == CMPCTheme::ModernThemeStyle::KELPIE
+            && pWnd && pWnd->GetDlgCtrlID() == IDC_HOMEPAGE_LINK) {
+        pDC->SetTextColor(CMPCTheme::StaticLinkColor);
+    }
+    return hbr;
 }
 
 void CAboutDlg::OnCopyToClipboard()

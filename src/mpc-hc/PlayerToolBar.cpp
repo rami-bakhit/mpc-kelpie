@@ -214,21 +214,26 @@ static void AddMissingButtons(CImage& image, UINT resourceID, float svgscale)
     image.Attach(merged.Detach());
 }
 
-// Checked buttons are shown by a turquoise icon. Pixels are coloured by their brightness, which keeps the outline
-// of icons that have one; the turquoise parts of the MPC-Kelpie icons get a second shade
-static void ColorCheckedIcons(CImage& image, int left, bool dark, bool kelpieIcons)
+// level: 0 = from, 255 = to
+static void MixIconColor(RGBQUAD& p, COLORREF from, COLORREF to, int level)
 {
-    const COLORREF color = dark ? RGB(118, 191, 191) : RGB(54, 114, 114);
-    const COLORREF secondColor = dark ? RGB(201, 236, 236) : RGB(26, 55, 55);
+    level = std::max(0, std::min(level, 255));
+    auto mix = [level](int a, int b) { return static_cast<BYTE>((a * (255 - level) + b * level) / 255); };
+    p.rgbRed = mix(GetRValue(from), GetRValue(to));
+    p.rgbGreen = mix(GetGValue(from), GetGValue(to));
+    p.rgbBlue = mix(GetBValue(from), GetBValue(to));
+}
+
+// Colours icons by the brightness of their pixels, which keeps the outline of icons that have one
+static void ColorIcons(CImage& image, int left, int right, bool dark, COLORREF outlineColor, COLORREF color)
+{
     const int outline = dark ? 0 : 255;
-    const COLORREF from = kelpieIcons ? color : RGB(outline, outline, outline);
-    const COLORREF to = kelpieIcons ? secondColor : color;
     const int size = image.GetHeight();
 
     auto distance = [outline](const RGBQUAD& p) { return abs((p.rgbRed + p.rgbGreen + p.rgbBlue) / 3 - outline); };
 
     GdiFlush();
-    for (int iconLeft = left; iconLeft + size <= image.GetWidth(); iconLeft += size) {
+    for (int iconLeft = left; iconLeft + size <= right; iconLeft += size) {
         int range = 1;
         for (int y = 0; y < size; y++) {
             const RGBQUAD* p = static_cast<const RGBQUAD*>(image.GetPixelAddress(iconLeft, y));
@@ -241,23 +246,41 @@ static void ColorCheckedIcons(CImage& image, int left, bool dark, bool kelpieIco
         for (int y = 0; y < size; y++) {
             RGBQUAD* p = static_cast<RGBQUAD*>(image.GetPixelAddress(iconLeft, y));
             for (int x = 0; x < size; x++) {
-                if (!p[x].rgbReserved) {
-                    continue;
+                if (p[x].rgbReserved) {
+                    MixIconColor(p[x], outlineColor, color, distance(p[x]) * 255 / range);
                 }
-                int level; // 0 = from, 255 = to
-                if (kelpieIcons) {
-                    // red goes from 220 (beige) to 118 (turquoise) in the dark icons and from 31 (navy) to 54 in the light ones
-                    level = dark ? (220 - p[x].rgbRed) * 255 / (220 - 118) : (p[x].rgbRed - 31) * 255 / (54 - 31);
-                } else {
-                    level = distance(p[x]) * 255 / range;
-                }
-                level = std::max(0, std::min(level, 255));
-                auto mix = [level](int a, int b) { return static_cast<BYTE>((a * (255 - level) + b * level) / 255); };
-                p[x].rgbRed = mix(GetRValue(from), GetRValue(to));
-                p[x].rgbGreen = mix(GetGValue(from), GetGValue(to));
-                p[x].rgbBlue = mix(GetBValue(from), GetBValue(to));
             }
         }
+    }
+}
+
+// The MPC-Kelpie icons have two shades, which are told apart by red: 90 and 165 in the dark icons, 49 and 71 in the light ones
+static void ColorKelpieIcons(CImage& image, int left, bool dark, COLORREF color, COLORREF secondColor)
+{
+    GdiFlush();
+    for (int y = 0; y < image.GetHeight(); y++) {
+        RGBQUAD* p = static_cast<RGBQUAD*>(image.GetPixelAddress(0, y));
+        for (int x = left; x < image.GetWidth(); x++) {
+            if (p[x].rgbReserved) {
+                MixIconColor(p[x], color, secondColor, dark ? (p[x].rgbRed - 90) * 255 / (165 - 90) : (p[x].rgbRed - 49) * 255 / (71 - 49));
+            }
+        }
+    }
+}
+
+// Checked buttons are shown by a turquoise icon. The icons are turquoise already in the MPC-Kelpie style, so there it is
+// the brightest shade in dark mode and the darkest in light mode
+static void ColorCheckedIcons(CImage& image, int left, bool dark, bool kelpieStyle, bool kelpieIcons)
+{
+    if (kelpieStyle) {
+        const COLORREF color = dark ? RGB(201, 255, 255) : RGB(16, 35, 35);
+        if (kelpieIcons) {
+            ColorKelpieIcons(image, left, dark, color, dark ? RGB(118, 191, 191) : RGB(71, 140, 140));
+        } else {
+            ColorIcons(image, left, image.GetWidth(), dark, dark ? RGB(0, 0, 0) : CMPCTheme::PlayerBGColor, color);
+        }
+    } else {
+        ColorIcons(image, left, image.GetWidth(), dark, dark ? RGB(0, 0, 0) : RGB(255, 255, 255), dark ? RGB(118, 191, 191) : RGB(54, 114, 114));
     }
 }
 
@@ -397,8 +420,20 @@ void CPlayerToolBar::MakeImageList(bool createCustomizeButtons, int buttonSize, 
 
             ReleaseDC(pDC);
 
+            const bool dark = imageOffset > 0;
+            const bool kelpieStyle = resourceID != defaultResourceID;
+            if (kelpieStyle && buttonsImageLoaded) {
+                // External toolbars are white or black, the MPC-Kelpie style gives them the colours of its own icons
+                const COLORREF outlineColor = dark ? RGB(0, 0, 0) : CMPCTheme::PlayerBGColor;
+                const COLORREF disabledColor = dark ? RGB(54, 114, 114) : RGB(92, 154, 154);
+                ColorIcons(dynamicToolbar, 0, width, dark, outlineColor, dark ? RGB(90, 169, 169) : RGB(49, 105, 105));
+                ColorIcons(dynamicToolbar, width, width * 2, dark, outlineColor, disabledColor);
+                if (!createCustomizeButtons) {
+                    ColorIcons(dynamicToolbarDisabled, 0, width, dark, outlineColor, disabledColor);
+                }
+            }
             if (!createCustomizeButtons) {
-                ColorCheckedIcons(dynamicToolbar, width * 2, imageOffset > 0, !buttonsImageLoaded && resourceID != defaultResourceID);
+                ColorCheckedIcons(dynamicToolbar, width * 2, dark, kelpieStyle, !buttonsImageLoaded);
             }
 
             imageList->Add(CBitmap::FromHandle(dynamicToolbar), nullptr);

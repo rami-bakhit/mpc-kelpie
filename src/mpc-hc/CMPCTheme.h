@@ -236,6 +236,8 @@ public:
     static void InitializeKelpieColors();
     static void SetKelpieAccentColors();
     static void ApplyKelpieFrameColors(HWND hWnd);
+    static void DrawKelpieSizeGrip(HWND hWnd, HDC hDC);
+    static void ThemeKelpieSizeGrip(HWND hDialog);
     static void ReadAccentColors();
     static void ApplyAccentColors();
     static COLORREF EnsureContrast(COLORREF fg, COLORREF bg, double minRatio);

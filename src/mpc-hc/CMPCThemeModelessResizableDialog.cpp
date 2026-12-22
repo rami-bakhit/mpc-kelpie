@@ -20,6 +20,7 @@ void CMPCThemeModelessResizableDialog::fulfillThemeReqs()
     if (AppNeedsThemedControls()) {
         CMPCThemeUtil::enableWindows10DarkFrame(this);
         SetSizeGripBkMode(TRANSPARENT);
+        CMPCTheme::ThemeKelpieSizeGrip(m_hWnd);
         CMPCThemeUtil::fulfillThemeReqs((CWnd*)this);
     }
 }
