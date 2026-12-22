@@ -111,7 +111,7 @@ The default branch is `main`.
 |---|---|
 | `main` | MPC-Kelpie: upstream plus all fork features. Releases are tagged here. History is never rewritten. |
 | `develop` | Unmodified mirror of upstream `develop`. |
-| `feature/*` | One branch per feature. These branches may be rebased. |
+| `feature/*`, `fix/*`, `docs/*`, `sync/*` | Short-lived branches, each with one change. Merged into `main` through a pull request and then deleted. |
 
 Release tags are named `kelpie-<upstream version>-<n>`, for example
 `kelpie-2.8.2-1`.
