@@ -13,6 +13,9 @@ the date the change was first made.
 
 - In the MPC-Kelpie theme, the start screen with the built-in logo has
   knotwork in the corners and a reflection of the logo in water (2026-12-23).
+- In the MPC-Kelpie theme, the played part of the seekbar and the volume look
+  like water, which rises at the position mark while it is dragged
+  (2026-12-23).
 
 ## [kelpie-2.8.7-2] - 2026-12-23
 

@@ -24,6 +24,7 @@
 #include "MainFrm.h"
 #include "mplayerc.h"
 #include "CMPCTheme.h"
+#include "KelpieWater.h"
 #include "WinAPIUtils.h"
 
 
@@ -226,7 +227,7 @@ void CPlayerSeekBar::SyncThumbToVideo(REFERENCE_TIME rtPos, REFERENCE_TIME rtPos
         bool bSetTaskbar = (rtPos <= 0);
         if (newThumbRect != m_lastThumbRect) {
             bSetTaskbar = true;
-            InvalidateRect(newThumbRect | m_lastThumbRect);
+            InvalidateRect(GetThumbRedrawRect(newThumbRect | m_lastThumbRect));
         }
         if (bSetTaskbar && AfxGetAppSettings().bUseEnhancedTaskBar && m_pMainFrame->m_api.m_pTaskbarList) {
             VERIFY(S_OK == m_pMainFrame->m_api.m_pTaskbarList->SetProgressValue(m_pMainFrame->m_hWnd, std::max(m_rtPos, 1ll), m_rtStop));
@@ -515,6 +516,16 @@ CRect CPlayerSeekBar::GetThumbRect() const
     s.cx = m_pMainFrame->m_dpi.TransposeScaledY(channelRect.Height()) / 2 + s.cy;
     CRect r(x + 1 - s.cx, channelRect.top - s.cy, x + s.cx, channelRect.bottom + s.cy);
     return r;
+}
+
+CRect CPlayerSeekBar::GetThumbRedrawRect(CRect thumbRect) const
+{
+    if (KelpieWater::IsUsed()) {
+        // the shine of the water follows the position mark
+        const int left = thumbRect.left - KelpieWater::ShineLength(m_pMainFrame->m_dpi.DPIX());
+        thumbRect.left = std::min<int>(thumbRect.left, std::max<int>(left, GetChannelRect().left));
+    }
+    return thumbRect;
 }
 
 CRect CPlayerSeekBar::GetInnerThumbRect(bool bEnabled, const CRect& thumbRect) const
@@ -857,7 +868,9 @@ void CPlayerSeekBar::OnPaint()
                 CRect r, playedRect, unplayedRect, curPosRect;
                 playedRect = channelRect;
                 playedRect.right = playedRect.left + seekPos - m_pMainFrame->m_dpi.ScaleX(2) + 1;
-                dc.FillSolidRect(&playedRect, CMPCTheme::ScrollProgressColor);
+                if (!KelpieWater::DrawSeekbar(dc, playedRect, m_pMainFrame->m_dpi.DPIX(), m_bDraggingThumb)) {
+                    dc.FillSolidRect(&playedRect, CMPCTheme::ScrollProgressColor);
+                }
                 unplayedRect = channelRect;
                 unplayedRect.left = playedRect.left + seekPos + m_pMainFrame->m_dpi.ScaleX(2);
                 dc.FillSolidRect(&unplayedRect, m_bEnabled ? CMPCTheme::ScrollBGColor : CMPCTheme::ScrollBGColor);
@@ -865,6 +878,9 @@ void CPlayerSeekBar::OnPaint()
                 curPosRect.left = playedRect.right;
                 curPosRect.right = unplayedRect.left;
                 dc.FillSolidRect(&curPosRect, CMPCTheme::SeekbarCurrentPositionColor);
+                if (m_bDraggingThumb) {
+                    KelpieWater::DrawRaised(dc, channelRect, curPosRect, m_pMainFrame->m_dpi.DPIX());
+                }
             }
             CRect r(channelRect);
             CBrush fb;
@@ -1076,7 +1092,7 @@ void CPlayerSeekBar::checkHover(CPoint point)
 void CPlayerSeekBar::invalidateThumb()
 {
     CRect tRect(GetThumbRect());
-    InvalidateRect(tRect);
+    InvalidateRect(GetThumbRedrawRect(tRect));
 }
 
 void CPlayerSeekBar::OnMouseMove(UINT nFlags, CPoint point)
@@ -1174,6 +1190,7 @@ void CPlayerSeekBar::OnCaptureChanged(CWnd* pWnd)
     // popup menu takes capture), so only run the drag-end cleanup when we were actually dragging.
     if (m_bDraggingThumb) {
         m_bDraggingThumb = false;
+        Invalidate(); // the water of the MPC-Kelpie style is no longer raised
         pauseAfterFirstScroll = false;
         if (pausedForScrolling) {
             pausedForScrolling = false;

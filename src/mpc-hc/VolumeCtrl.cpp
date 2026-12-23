@@ -25,6 +25,7 @@
 #include "AppSettings.h"
 #include "CMPCTheme.h"
 #include "CMPCThemeUtil.h"
+#include "KelpieWater.h"
 #include "MainFrm.h"
 #undef SubclassWindow
 
@@ -514,7 +515,9 @@ void CVolumeCtrl::OnPaint() {
         CRect filledRect, unfilledRect;
         filledRect = r;
         filledRect.right = r.left + lround(r.Width() * float(GetPos()) / 100);
-        dcMem.FillSolidRect(&filledRect, CMPCTheme::ScrollProgressColor);
+        if (!KelpieWater::DrawVolume(dcMem, filledRect, dpiWindow.DPIX())) {
+            dcMem.FillSolidRect(&filledRect, CMPCTheme::ScrollProgressColor);
+        }
 
         if (filledRect.right < r.right) { //do not fill bg if already full
             unfilledRect = r;
