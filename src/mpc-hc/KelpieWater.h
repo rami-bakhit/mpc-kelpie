@@ -29,6 +29,9 @@ namespace KelpieWater
     int ShineLength(int dpi);
 
     //rect includes the frame, which is left free; false means that nothing was drawn
-    bool DrawSeekbar(CDC& dc, const CRect& rect, int dpi);
+    bool DrawSeekbar(CDC& dc, const CRect& rect, int dpi, bool raised);
     bool DrawVolume(CDC& dc, const CRect& rect, int dpi);
+
+    //the part of the raised water and position mark above the channel, draw it before the frame and the background
+    void DrawRaised(CDC& dc, const CRect& channel, const CRect& mark, int dpi);
 }

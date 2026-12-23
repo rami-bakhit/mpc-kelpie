@@ -35,7 +35,8 @@ except for the default theme.
   light and Windows default modes in Options > Player > User Interface.
   On Windows 11, the minimize, maximize and close buttons use the theme colours
   if the Windows App Runtime 2 is installed. The start screen has knotwork in
-  the corners and a reflection of the logo in water.
+  the corners and a reflection of the logo in water. The played part of the
+  seekbar and the volume look like water too.
 
 The following options are available in Options > Advanced:
 

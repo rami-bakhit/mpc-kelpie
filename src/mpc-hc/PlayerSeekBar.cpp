@@ -868,7 +868,7 @@ void CPlayerSeekBar::OnPaint()
                 CRect r, playedRect, unplayedRect, curPosRect;
                 playedRect = channelRect;
                 playedRect.right = playedRect.left + seekPos - m_pMainFrame->m_dpi.ScaleX(2) + 1;
-                if (!KelpieWater::DrawSeekbar(dc, playedRect, m_pMainFrame->m_dpi.DPIX())) {
+                if (!KelpieWater::DrawSeekbar(dc, playedRect, m_pMainFrame->m_dpi.DPIX(), m_bDraggingThumb)) {
                     dc.FillSolidRect(&playedRect, CMPCTheme::ScrollProgressColor);
                 }
                 unplayedRect = channelRect;
@@ -878,6 +878,9 @@ void CPlayerSeekBar::OnPaint()
                 curPosRect.left = playedRect.right;
                 curPosRect.right = unplayedRect.left;
                 dc.FillSolidRect(&curPosRect, CMPCTheme::SeekbarCurrentPositionColor);
+                if (m_bDraggingThumb) {
+                    KelpieWater::DrawRaised(dc, channelRect, curPosRect, m_pMainFrame->m_dpi.DPIX());
+                }
             }
             CRect r(channelRect);
             CBrush fb;
@@ -1187,6 +1190,7 @@ void CPlayerSeekBar::OnCaptureChanged(CWnd* pWnd)
     // popup menu takes capture), so only run the drag-end cleanup when we were actually dragging.
     if (m_bDraggingThumb) {
         m_bDraggingThumb = false;
+        Invalidate(); // the water of the MPC-Kelpie style is no longer raised
         pauseAfterFirstScroll = false;
         if (pausedForScrolling) {
             pausedForScrolling = false;
