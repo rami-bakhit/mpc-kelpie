@@ -31,24 +31,38 @@ class UpdateCheckerDlg : public CMPCThemeDialog
     DECLARE_DYNAMIC(UpdateCheckerDlg)
 
 public:
-    UpdateCheckerDlg(Update_Status updateStatus, const Version& latestVersion, CWnd* pParent = nullptr);
+    UpdateCheckerDlg(Update_Status updateStatus, const Version& latestVersion, const KelpieRelease& latestRelease, CWnd* pParent = nullptr);
     virtual ~UpdateCheckerDlg();
 
     enum { IDD = IDD_UPDATE_DIALOG };
+
+    bool IsInstalling() const { return !!m_installer; }
 
 protected:
     virtual void DoDataExchange(CDataExchange* pDX);
     afx_msg virtual BOOL OnInitDialog();
     virtual void OnOK();
     virtual void OnCancel();
-    afx_msg void OnOpenDownloadPage();
+    afx_msg void OnDestroy();
+    afx_msg void OnTimer(UINT_PTR nIDEvent);
+    afx_msg void OnDownload();
     afx_msg void OnUpdateLater();
     afx_msg void OnIgnoreUpdate();
 
     DECLARE_MESSAGE_MAP()
 private:
+    void SetText(const CString& text);
+    void ShowDownloadProgress();
+    void ShowDownloadError();
+    void ShowCloseButton(LPCTSTR icon);
+
     Update_Status m_updateStatus;
     Version m_latestVersion;
+    KelpieRelease m_latestRelease;
+    bool m_canInstall;
+    CString m_downloadURL;
+    CString m_downloadLabel;
+    std::shared_ptr<KelpieInstaller> m_installer;
     CString m_text;
     CStatic m_icon;
     CMPCThemeButton m_dlButton;

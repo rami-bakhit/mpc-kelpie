@@ -56,7 +56,10 @@ UpdateChecker::~UpdateChecker()
 Update_Status UpdateChecker::IsUpdateAvailable(const Version& currentVersion)
 {
     Update_Status update_status = IsUpdateAvailable(currentVersion, false);
-    if (update_status == UPDATER_ERROR) update_status = IsUpdateAvailable(currentVersion, true);
+    if (update_status == UPDATER_ERROR || update_status == UPDATER_VERIFY_ERROR) {
+        Update_Status backup_status = IsUpdateAvailable(currentVersion, true);
+        if (backup_status != UPDATER_ERROR) update_status = backup_status;
+    }
     return update_status;
 }
 
@@ -113,17 +116,20 @@ Update_Status UpdateChecker::IsUpdateAvailable(const Version& currentVersion, bo
                                                                DWORD(-1));
 
         if (versionFile) {
-            CString latestVersionStr;
-            char buffer[101];
+            std::string versionFileText;
+            char buffer[256];
             UINT br = 0;
+            DWORD statusCode = 0;
 
-            while ((br = versionFile->Read(buffer, 50)) > 0) {
-                buffer[br] = '\0';
-                latestVersionStr += buffer;
+            while (versionFileText.size() <= KelpieUpdater::MAX_VERSION_FILE_SIZE && (br = versionFile->Read(buffer, sizeof(buffer))) > 0) {
+                versionFileText.append(buffer, br);
             }
 
-            if (!ParseVersion(latestVersionStr, latestVersion)) {
+            if (!versionFile->QueryInfoStatusCode(statusCode) || statusCode != HTTP_STATUS_OK) {
                 updateAvailable = UPDATER_ERROR;
+            } else if (!KelpieUpdater::ReadVersionFile(versionFileText, latestRelease)
+                       || !ParseVersion(CString(latestRelease.version.c_str()), latestVersion)) {
+                updateAvailable = UPDATER_VERIFY_ERROR;
             } else {
                 // runs on the check thread: the last check time and the ignored
                 // version are handled on the main thread by HandleCheckResult
@@ -264,11 +270,14 @@ static UINT RunCheckForUpdateThread(LPVOID pParam)
 {
     std::unique_ptr<UpdateCheckParams> params(static_cast<UpdateCheckParams*>(pParam));
 
+    KelpieUpdater::DeleteOldInstallers();
+
     UpdateChecker updateChecker(UpdateChecker::MPC_HC_UPDATE_URL, params->agent);
 
     auto result = std::make_unique<UpdateCheckResult>();
     result->status = updateChecker.IsUpdateAvailable();
     result->latestVersion = updateChecker.GetLatestVersion();
+    result->latestRelease = updateChecker.GetLatestRelease();
     result->versionParsed = updateChecker.IsVersionParsed();
     result->autoCheck = params->autoCheck;
 
@@ -328,9 +337,13 @@ void UpdateChecker::HandleCheckResult(const UpdateCheckResult& result, CWnd* pPa
 
     if (!result.autoCheck || status == UPDATER_UPDATE_AVAILABLE) {
         if (pDlg && IsWindow(pDlg->m_hWnd)) {
+            if (pDlg->IsInstalling()) {
+                pDlg->SetForegroundWindow();
+                return;
+            }
             VERIFY(pDlg->DestroyWindow());
         }
-        pDlg = std::make_unique<UpdateCheckerDlg>(status, result.latestVersion, pParent);
+        pDlg = std::make_unique<UpdateCheckerDlg>(status, result.latestVersion, result.latestRelease, pParent);
         if (pDlg->Create(UpdateCheckerDlg::IDD, pParent)) {
             pDlg->ShowWindow(SW_SHOW);
         }

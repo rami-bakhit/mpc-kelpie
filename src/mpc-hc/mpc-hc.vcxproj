@@ -237,6 +237,7 @@ if not exist "$(OutDir)LAVFilters" if exist "$(SolutionDir)bin\mpc-hc_x86\LAVFil
     <ClCompile Include="HistoryDlg.cpp" />
     <ClCompile Include="Ifo.cpp" />
     <ClCompile Include="KelpieCaptionButtons.cpp" />
+    <ClCompile Include="KelpieUpdater.cpp" />
     <ClCompile Include="KeyProvider.cpp" />
     <ClCompile Include="LcdSupport.cpp" />
     <ClCompile Include="MainFrm.cpp">
@@ -462,6 +463,8 @@ if not exist "$(OutDir)LAVFilters" if exist "$(SolutionDir)bin\mpc-hc_x86\LAVFil
     <ClInclude Include="ImageGrayer.h" />
     <ClInclude Include="InternalFiltersConfig.h" />
     <ClInclude Include="KelpieCaptionButtons.h" />
+    <ClInclude Include="KelpieUpdateKeys.h" />
+    <ClInclude Include="KelpieUpdater.h" />
     <ClInclude Include="KeyProvider.h" />
     <ClInclude Include="LcdSupport.h" />
     <ClInclude Include="Logger.h" />
@@ -883,4 +886,4 @@ if not exist "$(OutDir)LAVFilters" if exist "$(SolutionDir)bin\mpc-hc_x86\LAVFil
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
-</Project>
+</Project>
