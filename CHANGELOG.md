@@ -7,7 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Release tags are named `kelpie-<upstream version>-<n>`. Each entry includes
 the date the change was first made.
 
-## [Unreleased]
+## [kelpie-2.8.7-3] - 2026-12-23
+
+Based on [clsid2/mpc-hc](https://github.com/clsid2/mpc-hc) `develop` at
+`ec00c22d2` (2026-12-21).
 
 ### Added
 
@@ -196,7 +199,7 @@ New options are located in Options > Advanced and are disabled by default.
   [rami-bakhit/MPCVideoRenderer](https://github.com/rami-bakhit/MPCVideoRenderer),
   which also applies hue and saturation to Dolby Vision video (2026-09-26).
 
-[Unreleased]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.7-2...HEAD
+[kelpie-2.8.7-3]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.7-2...kelpie-2.8.7-3
 [kelpie-2.8.7-2]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.7-1...kelpie-2.8.7-2
 [kelpie-2.8.7-1]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.4-2...kelpie-2.8.7-1
 [kelpie-2.8.4-2]: https://github.com/rami-bakhit/mpc-kelpie/compare/kelpie-2.8.4-1...kelpie-2.8.4-2
