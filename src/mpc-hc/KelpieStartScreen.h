@@ -21,6 +21,7 @@
 #pragma once
 
 //MPC-Kelpie: the start screen (the built-in logo) of the MPC-Kelpie theme style, with a knot in every corner
+//and a reflection of the logo in water
 class CKelpieStartScreen
 {
     CImage m_screen;
@@ -34,14 +35,14 @@ class CKelpieStartScreen
     void Release();
     bool LoadCorner(HWND hWnd);
     bool CornersFit(const CSize& size, const CRect& logoRect) const;
-    bool Compose(const CSize& size, const CImage& logo, const CRect& logoRect);
+    bool Compose(const CSize& size, const CImage& logo, const CRect& logoRect, bool corners);
 
 public:
     //after every change of the logo, builtIn is false for cover art and external files
     void LogoLoaded(bool builtIn);
     //true when the logo still has the colour profile of the monitor the window was on before
     bool MonitorChanged(HWND hWnd);
-    //returns false when it draws nothing, because the logo or the theme style is another one or the window is too small
+    //returns false when it draws nothing, because the logo or the theme style is another one
     bool Draw(CWnd* pWnd, CDC* pDC, const CImage& logo, const CRect& logoRect);
     void VideoShown() { Release(); }
 };
