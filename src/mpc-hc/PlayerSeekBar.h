@@ -105,6 +105,7 @@ private:
     CRect GetChannelRect() const;
     CRect GetSeekableRect() const;      // client area that responds to seek/hover (excludes the time section)
     CRect GetThumbRect() const;
+    CRect GetThumbRedrawRect(CRect thumbRect) const; // what has to be repainted when the thumb moves
     CRect GetInnerThumbRect(bool bEnabled, const CRect& thumbRect) const;
 
     void UpdateTooltip(const CPoint& point);

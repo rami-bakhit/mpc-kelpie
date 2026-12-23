@@ -234,7 +234,7 @@ void CMPCTheme::InitializeKelpieColors() {
         SubresyncGridSepColor = Flatten(ControlStrongStrokeColorDefault, ContentBGColor);
 
         SeekbarCurrentPositionColor = RGB(201, 255, 255); //position mark and volume percentage, at least 4.5:1 against the played part
-        SeekbarChapterColor = RGB(165, 213, 213); //chapter marks, at least 3:1 against the played part
+        SeekbarChapterColor = RGB(180, 230, 230); //chapter marks, at least 3:1 against the played part except its shine
         SeekbarABColor = RGB(242, 13, 13);
 
         //mode independent in the Windows 10 palette
@@ -370,7 +370,7 @@ void CMPCTheme::InitializeKelpieColors() {
         SubresyncGridSepColor = Flatten(ControlStrongStrokeColorDefault, ContentBGColor);
 
         SeekbarCurrentPositionColor = RGB(8, 17, 19); //position mark and volume percentage, at least 4.5:1 against the played part
-        SeekbarChapterColor = RGB(26, 55, 55); //chapter marks, at least 3:1 against the played part
+        SeekbarChapterColor = RGB(12, 26, 27); //chapter marks, at least 3:1 against the played part except its shine
         SeekbarABColor = RGB(242, 13, 13);
 
         //mode independent in the Windows 10 palette, which draws these controls in dark mode only
