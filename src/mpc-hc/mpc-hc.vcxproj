@@ -237,6 +237,7 @@ if not exist "$(OutDir)LAVFilters" if exist "$(SolutionDir)bin\mpc-hc_x86\LAVFil
     <ClCompile Include="HistoryDlg.cpp" />
     <ClCompile Include="Ifo.cpp" />
     <ClCompile Include="KelpieCaptionButtons.cpp" />
+    <ClCompile Include="KelpieStartScreen.cpp" />
     <ClCompile Include="KelpieUpdater.cpp" />
     <ClCompile Include="KeyProvider.cpp" />
     <ClCompile Include="LcdSupport.cpp" />
@@ -463,6 +464,7 @@ if not exist "$(OutDir)LAVFilters" if exist "$(SolutionDir)bin\mpc-hc_x86\LAVFil
     <ClInclude Include="ImageGrayer.h" />
     <ClInclude Include="InternalFiltersConfig.h" />
     <ClInclude Include="KelpieCaptionButtons.h" />
+    <ClInclude Include="KelpieStartScreen.h" />
     <ClInclude Include="KelpieUpdateKeys.h" />
     <ClInclude Include="KelpieUpdater.h" />
     <ClInclude Include="KeyProvider.h" />
