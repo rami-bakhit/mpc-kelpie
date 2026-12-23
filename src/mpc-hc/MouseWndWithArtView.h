@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "KelpieStartScreen.h"
 #include "MPCPngImage.h"
 #include "MouseTouch.h"
 
@@ -44,6 +45,7 @@ public:
 protected:
     CMPCPngImage m_img;
     CImage m_resizedImg;
+    CKelpieStartScreen m_kelpieStartScreen;
     bool m_bFirstMedia;
     bool m_bCustomImgLoaded;
     CRect m_vrect;

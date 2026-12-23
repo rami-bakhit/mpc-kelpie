@@ -34,7 +34,8 @@ except for the default theme.
   styles remain available in Options > Advanced (`ModernThemeStyle`), and the
   light and Windows default modes in Options > Player > User Interface.
   On Windows 11, the minimize, maximize and close buttons use the theme colours
-  if the Windows App Runtime 2 is installed.
+  if the Windows App Runtime 2 is installed. The start screen has knotwork in
+  the corners and a reflection of the logo in water.
 
 The following options are available in Options > Advanced:
 

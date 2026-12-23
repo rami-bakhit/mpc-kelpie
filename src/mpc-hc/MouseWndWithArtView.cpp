@@ -90,6 +90,7 @@ void CMouseWndWithArtView::LoadImgInternal(HGDIOBJ hImg)
             m_img.Load(DEF_LOGO);
         }
     }
+    m_kelpieStartScreen.LogoLoaded(!bHaveLogo && !m_bCustomImgLoaded);
 
     if (m_hWnd) {
         Invalidate();
@@ -119,6 +120,7 @@ BOOL CMouseWndWithArtView::OnEraseBkgnd(CDC* pDC)
     if ((m_pMainFrame->GetLoadState() != MLS::CLOSED || (!m_bFirstMedia && m_pMainFrame->Controls().DelayShowNotLoaded())) &&
             !m_pMainFrame->HasDedicatedFSVideoWindow() && !m_pMainFrame->IsAudioOnly()) {
         pDC->ExcludeClipRect(m_vrect);
+        m_kelpieStartScreen.VideoShown();
     } else {
         CImage img;
         img.Attach(m_img);
@@ -150,6 +152,9 @@ BOOL CMouseWndWithArtView::OnEraseBkgnd(CDC* pDC)
             r = CRect(CPoint(x, y), CSize(std::lround(dImgWidth), std::lround(dImgHeight)));
 
             if (!r.IsRectEmpty()) {
+                if (m_kelpieStartScreen.MonitorChanged(m_hWnd)) {
+                    m_resizedImg.Destroy();
+                }
                 if (m_resizedImg.IsNull() || r.Width() != m_resizedImg.GetWidth() || r.Height() != m_resizedImg.GetHeight() || img.GetBPP() != m_resizedImg.GetBPP()) {
                     m_resizedImg.Destroy();
                     m_resizedImg.Create(r.Width(), r.Height(), std::max(img.GetBPP(), 24));
@@ -161,6 +166,11 @@ BOOL CMouseWndWithArtView::OnEraseBkgnd(CDC* pDC)
                     if (AfxGetAppSettings().fLogoColorProfileEnabled) {
                         ColorProfileUtil::applyColorProfile(m_hWnd, m_resizedImg);
                     }
+                }
+
+                if (m_kelpieStartScreen.Draw(this, pDC, m_resizedImg, r)) {
+                    img.Detach();
+                    return TRUE;
                 }
 
                 m_resizedImg.BitBlt(*pDC, r.TopLeft());
