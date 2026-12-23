@@ -9,8 +9,16 @@ the date the change was first made.
 
 ## [Unreleased]
 
+### Added
+
+- "Install now" button in the update window. It downloads the new version,
+  installs it and starts the player again. The portable version opens the
+  download of the new zip instead (2026-12-22).
+
 ### Changed
 
+- Updates are signed. The player offers a new version only if the signature is
+  valid, and checks the downloaded installer before it is started (2026-12-22).
 - Checked toolbar buttons, such as Shuffle, Repeat and Mute, are shown by a
   turquoise icon instead of a square behind it (2026-12-22).
 - The MPC-Kelpie theme uses only shades of turquoise for texts, buttons,

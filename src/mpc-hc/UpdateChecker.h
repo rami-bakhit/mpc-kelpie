@@ -22,6 +22,7 @@
 
 #include <afxwin.h>
 #include <memory>
+#include "KelpieUpdater.h"
 
 class UpdateCheckerDlg;
 
@@ -44,7 +45,8 @@ struct Version {
 };
 
 enum Update_Status {
-    UPDATER_ERROR = -1,
+    UPDATER_VERIFY_ERROR = -2,
+    UPDATER_ERROR,
     UPDATER_LATEST_STABLE,
     UPDATER_NEWER_VERSION,
     UPDATER_UPDATE_AVAILABLE,
@@ -63,6 +65,7 @@ enum AutoUpdate_Status {
 struct UpdateCheckResult {
     Update_Status status = UPDATER_ERROR;
     Version latestVersion = {};
+    KelpieRelease latestRelease;
     bool versionParsed = false;
     bool autoCheck = false;
 };
@@ -80,6 +83,7 @@ public:
     Update_Status IsUpdateAvailable(const Version& currentVersion);
     Update_Status IsUpdateAvailable();
     const Version& GetLatestVersion() const { return latestVersion; };
+    const KelpieRelease& GetLatestRelease() const { return latestRelease; };
     bool IsVersionParsed() const { return versionParsed; };
     static void IgnoreLatestVersion(const Version& version);
 
@@ -95,6 +99,7 @@ private:
     CString versionFileURL;
     CString agent;
     Version latestVersion;
+    KelpieRelease latestRelease;
     bool versionParsed;
 
     static bool ParseVersion(const CString& versionStr, Version& version);

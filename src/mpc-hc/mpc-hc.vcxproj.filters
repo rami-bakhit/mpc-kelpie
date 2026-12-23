@@ -422,6 +422,7 @@
     <ClCompile Include="Profile.cpp" />
     <ClCompile Include="Playlist.cpp" />
     <ClCompile Include="stdafx.cpp" />
+    <ClCompile Include="KelpieUpdater.cpp" />
     <ClCompile Include="UpdateChecker.cpp" />
     <ClCompile Include="ChildView.cpp">
       <Filter>Main View</Filter>
@@ -1028,6 +1029,8 @@
     <ClInclude Include="Playlist.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
+    <ClInclude Include="KelpieUpdateKeys.h" />
+    <ClInclude Include="KelpieUpdater.h" />
     <ClInclude Include="UpdateChecker.h" />
     <ClInclude Include="CoverArt.h">
       <Filter>Main View</Filter>
@@ -1578,4 +1581,4 @@
       <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
-</Project>
+</Project>

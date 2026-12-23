@@ -26,6 +26,8 @@ except for the default theme.
 - "Load Subtitles..." and "Download Subtitles..." in the menu of the subtitles
   toolbar button. The button is also enabled when the open video has no
   subtitles.
+- New versions can be installed from the player (Help > Check for updates). The
+  portable version opens the download of the new zip instead.
 - The Options dialog opens at the position where it was last closed.
 - MPC-Kelpie theme style with dark and light colours and its own toolbar icons.
   It is the default style and starts in dark mode. The Windows 10 and Windows 11
